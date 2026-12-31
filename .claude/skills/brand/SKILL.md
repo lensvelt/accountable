@@ -1,3 +1,10 @@
+---
+name: brand
+description: Accountable's brand guidelines - fonts, colors, surfaces, things to avoid and tone of voice. Use for any UI work, including creating, changing, styling or reviewing pages, components, charts and user-facing text.
+---
+
+Read `learnings.md` in this directory first and apply any lessons there.
+
 # Brand
 
 ## Fonts
@@ -38,3 +45,7 @@ Avoid over-use of gradient fills.
 
 Plain business English. Short labels, no jargon, no exclamation marks. Money is always shown with its currency.
 Down-to-earth language without LLM smells like "It's not X. It's Y." and overly profound pithy statements where not needed.
+
+## Reflection (self-annealing)
+
+After the task is delivered, if anything unexpected happened or a better approach was found, append a dated entry to `learnings.md` in this directory, in its existing format. If nothing notable happened, write nothing.
