@@ -4,9 +4,14 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
+Read `docs/spec.md` first. It describes the whole product as it stands today, and it is the authority on what the product does.
+
 - `docs/TECH_STACK.md`: the stack
-- `docs/STATUS.md`: what's done so far
+- `docs/STATUS.md`: what's done so far, and how to run the app
+- `docs/REVIEW.md`: the policy every change is reviewed against
+- `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` (what the change is for) and `plan.md` (how to build it)
+
+Read only the current change's folder, the one named after the current git branch. The others are history: they can be out of date, so don't read them or build from them.
 
 Update `docs/STATUS.md` when you finish a piece of work
 

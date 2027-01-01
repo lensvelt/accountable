@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/plan.md` is built: all six phases. What's left is Brett's own walk-through, which is the final sign-off.
+The MVP, planned in `docs/changes/mvp/plan.md`, is built: all six phases. What's left is Brett's own walk-through, which is the final sign-off.
 
 ## Run it
 
@@ -27,8 +27,9 @@ If it says a port is in use, Accountable is probably already open in another ter
 - **Organizations, Contacts and Deals**: search, sort, add, edit and delete, and a page for each record. Contacts and deals also have a timeline of notes, calls, emails and stage changes.
 - **Pipeline**: a board where deals are dragged between stages by mouse or keyboard.
 - **Start, test and reset commands**, and sample data.
+- **Documents ready for future changes**: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 
-Not included, as agreed: everything under "Not in the MVP" in `docs/intent.md`, such as sign-in and hosting.
+Not included, as agreed: everything under "Not included" in `docs/spec.md`, such as sign-in and hosting.
 
 ## Good to know
 

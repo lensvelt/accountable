@@ -2,7 +2,7 @@
 
 How to build everything in `docs/spec.md`, in order, and how to prove it works. R numbers refer to the spec's requirements. The spec says what the app must do and how it looks; this plan doesn't repeat it, so the builder needs both files open. Where they disagree, the spec wins.
 
-The build is finished when all 11 success criteria in `docs/intent.md` are met and every item under Proof has been done. Anything the intent lists as "Not in the MVP" stays out.
+The build is finished when all 11 success criteria in `docs/changes/mvp/intent.md` are met and every item under Proof has been done. Anything the intent lists as "Not in the MVP" stays out.
 
 ## Files that change
 
@@ -81,7 +81,7 @@ A later business area sits beside the sales one: `backend/erp/` beside `backend/
 
 - `docs/spec.md` (already changed): its code layout now matches this plan.
 - `docs/STATUS.md` (changed): what is done, and how to run, test and reset the app. Updated at the end of each phase.
-- Left alone: `README.md`, `docs/intent.md`, `docs/mockups/`, `course/`, `community_contributions/`. Mockup code is not copied into the app.
+- Left alone: `README.md`, `docs/changes/mvp/intent.md`, `docs/mockups/`, `course/`, `community_contributions/`. Mockup code is not copied into the app.
 
 ## Order of work
 
