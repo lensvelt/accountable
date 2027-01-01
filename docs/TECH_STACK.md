@@ -27,6 +27,8 @@ The code is checked with:
 3. tsc for the frontend's types and ty for the backend's
 4. gitleaks for secrets, in the whole git history and in every file git doesn't ignore. `scripts/secrets.mjs` downloads it into `.cache/`
 
+lefthook runs the formatters, the linters, the type checks and gitleaks before each git commit, as set out in `lefthook.yml`.
+
 No function may have a cyclomatic complexity over 15.
 
 The root `package.json` has TypeScript 6 as well as the frontend's own TypeScript 7, because typescript-eslint doesn't support 7 yet. It also lets the accessibility rules run with ESLint 10, which they work with but don't list yet.

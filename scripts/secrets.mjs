@@ -1,6 +1,7 @@
 // Looks for passwords and keys with gitleaks, in everything ever committed and in the files as
 // they are now. Files that git ignores, such as .env, are left out, because they never leave this
 // computer. An .env that git doesn't ignore is checked like any other file.
+// With --staged, looks only in what is about to be committed.
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -93,17 +94,27 @@ function copyFiles(folder) {
 const gitleaks = await findGitleaks()
 const options = ['--no-banner', '--redact', '--verbose']
 
-console.log('Everything ever committed:')
-const history = run(gitleaks, ['git', ...options, '.'])
-
-console.log('\nThe files as they are now:')
-const copy = mkdtempSync(join(tmpdir(), 'accountable-secrets-'))
-let files
-try {
-  copyFiles(copy)
-  files = run(gitleaks, ['dir', ...options, '.'], { cwd: copy })
-} finally {
-  rmSync(copy, { recursive: true, force: true })
+function checkStaged() {
+  return run(gitleaks, ['git', '--staged', ...options, '.']) === 0
 }
 
-process.exitCode = history === 0 && files === 0 ? 0 : 1
+function checkHistory() {
+  console.log('Everything ever committed:')
+  return run(gitleaks, ['git', ...options, '.']) === 0
+}
+
+function checkFiles() {
+  console.log('\nThe files as they are now:')
+  const copy = mkdtempSync(join(tmpdir(), 'accountable-secrets-'))
+  try {
+    copyFiles(copy)
+    return run(gitleaks, ['dir', ...options, '.'], { cwd: copy }) === 0
+  } finally {
+    rmSync(copy, { recursive: true, force: true })
+  }
+}
+
+const checks = process.argv.includes('--staged') ? [checkStaged] : [checkHistory, checkFiles]
+// Every check runs, even if an earlier one finds something.
+const results = checks.map((runCheck) => runCheck())
+process.exitCode = results.every(Boolean) ? 0 : 1

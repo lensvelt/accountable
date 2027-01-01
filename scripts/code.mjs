@@ -6,6 +6,7 @@ export const SCREEN_CODE = [
   'frontend',
   'e2e',
   'scripts',
+  '.claude/hooks',
   'playwright.config.ts',
   'eslint.config.mjs',
   'package.json',

@@ -23,6 +23,14 @@ If it says a port is in use, Accountable is probably already open in another ter
 
 If the libraries have changed, any of these installs them first. Close the app before that, because Windows won't replace files it has open.
 
+## Automatic checks
+
+- **Every git commit** tidies the layout of the files being committed, then checks their code, all the types, and for secrets. It takes a few seconds and stops the commit if something fails. The tests are left out. It's set up in `lefthook.yml` and installed with the libraries.
+- **Every time Claude Code finishes a turn**, it runs `npm run check:quick`, which takes over a minute. It skips this if no files have changed since it last ran, other than files git ignores. If that fails, Claude Code is sent back once to fix it, then allowed to stop.
+- **Claude Code can't edit `.env`**. Its editing tools are always blocked. Terminal commands are recognised by their wording, so an unusual one could get past.
+
+The last two are in `.claude/hooks/` and switched on in `.claude/settings.json`. They don't work in other coding agents.
+
 ## Reset it
 
 `npm run seed` replaces everything with fresh sample data. It works with the app open or closed, and **wipes any changes you have made**. Run it before a demo, because the sample dates are set relative to the day it runs.
@@ -34,6 +42,7 @@ If the libraries have changed, any of these installs them first. Close the app b
 - **Pipeline**: a board where deals are dragged between stages by mouse or keyboard.
 - **Start, test and reset commands**, and sample data.
 - **One command for every check**: formatting, code quality, types, secrets, and tests covering at least 80% of the lines in the server and in the screens.
+- **Automatic checks**: on every git commit and every Claude Code turn, and a guard on `.env`.
 - **Documents ready for future changes**: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 
 Not included, as agreed: everything under "Not included" in `docs/spec.md`, such as sign-in and hosting.

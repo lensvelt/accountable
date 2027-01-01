@@ -1,0 +1,40 @@
+# Runs before each git commit. The tests are left out, to keep it quick: npm run check runs them.
+# npm installs this hook along with the other libraries.
+
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    # One after the other, because both add their fixes to the commit.
+    - name: Screen layout (Prettier)
+      glob:
+        - '{frontend,e2e,scripts,.claude/hooks}/**'
+        - '{package.json,playwright.config.ts,eslint.config.mjs}'
+      run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown --log-level=warn {staged_files}
+      stage_fixed: true
+    - name: Server layout (ruff format)
+      glob: 'backend/**/*.py'
+      run: uv run --no-sync ruff format --quiet {staged_files}
+      stage_fixed: true
+
+    - name: Checks
+      group:
+        parallel: true
+        jobs:
+          - name: Screen code (ESLint)
+            glob: '**/*.{ts,tsx,mjs}'
+            exclude:
+              - 'course/**'
+              - 'community_contributions/**'
+            run: node node_modules/eslint/bin/eslint.js {staged_files}
+          - name: Server code (ruff check)
+            glob: 'backend/**/*.py'
+            run: uv run --no-sync ruff check {staged_files}
+          # The types are checked everywhere, because a change can break a file that isn't staged.
+          - name: Screen types (tsc)
+            run: node frontend/node_modules/typescript/bin/tsc --noEmit --project frontend
+          - name: Server types (ty)
+            run: uv run --no-sync ty check --error-on-warning backend
+          - name: Secrets (gitleaks)
+            run: node scripts/secrets.mjs --staged
