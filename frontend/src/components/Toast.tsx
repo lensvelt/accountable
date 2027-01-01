@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <Toast.Root
             key={shown.id}
             defaultOpen
-            className="animate-rise rounded-card bg-midnight px-4 py-3 font-medium text-white shadow-float"
+            className="animate-rise rounded-card bg-solid px-4 py-3 font-medium text-on-solid shadow-float"
           >
             <Toast.Description>{shown.message}</Toast.Description>
           </Toast.Root>

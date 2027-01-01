@@ -10,9 +10,9 @@ const HEADING: Record<Stage, string> = {
   New: 'bg-sea text-midnight',
   Qualified: 'bg-marigold text-midnight',
   Proposal: 'bg-coral text-midnight',
-  Negotiation: 'bg-cerulean-deep text-white',
-  Won: 'bg-midnight text-white',
-  Lost: 'bg-muted text-white',
+  Negotiation: 'bg-negotiation text-white',
+  Won: 'bg-solid text-on-solid',
+  Lost: 'bg-lost text-white',
 }
 
 /** Longer columns draw only the cards near the part in view, which keeps big boards quick. */
@@ -82,7 +82,7 @@ export const Column = memo(function Column({ column, marker, reveal, onAdd }: Co
         type="button"
         aria-label={`Add deal in ${stage}`}
         onClick={() => onAdd(stage)}
-        className="mb-1 flex items-center justify-center gap-1.5 rounded-card bg-gray-pale p-2 text-[13.5px] font-[600] transition-colors hover:bg-mist"
+        className="mb-1 flex items-center justify-center gap-1.5 rounded-card bg-gray-pale p-2 text-[13.5px] font-[600] transition-colors hover:bg-button-hover"
       >
         <Plus size={15} aria-hidden />
         Add deal
@@ -93,7 +93,7 @@ export const Column = memo(function Column({ column, marker, reveal, onAdd }: Co
           scroller.current = element
         }}
         data-stage={stage}
-        className="relative -mx-1 min-h-20 flex-1 overflow-y-auto px-1 pt-1 [scrollbar-color:#a9bac1_transparent] [scrollbar-width:thin]"
+        className="relative -mx-1 min-h-20 flex-1 overflow-y-auto px-1 pt-1 [scrollbar-color:var(--color-scrollbar)_transparent] [scrollbar-width:thin]"
       >
         {deals.length === 0 && (
           <>
@@ -128,6 +128,6 @@ export const Column = memo(function Column({ column, marker, reveal, onAdd }: Co
 const Marker = ({ className }: { className: string }) => (
   <div
     data-marker
-    className={`pointer-events-none absolute inset-x-0 z-1000 h-1 rounded-full bg-cerulean-deep ${className}`}
+    className={`pointer-events-none absolute inset-x-0 z-1000 h-1 rounded-full bg-link ${className}`}
   />
 )

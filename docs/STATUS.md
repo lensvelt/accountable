@@ -42,6 +42,7 @@ The last two of these are in `.claude/hooks/` and switched on in `.claude/settin
 - **Dashboard**: headline figures, revenue and deals won by month, open pipeline, sales funnel, follow-ups and recent activity.
 - **Organizations, Contacts and Deals**: search, sort, add, edit and delete, and a page for each record. Contacts and deals also have a timeline of notes, calls, emails and stage changes.
 - **Pipeline**: a board where deals are dragged between stages by mouse or keyboard.
+- **Light and dark mode**: a button at the top right of every page. The browser remembers the choice, and light is the default. Every color is set for both modes in `frontend/src/theme.css`.
 - **Start, test and reset commands**, and sample data.
 - **One command for every check**: formatting, code quality, types, secrets, and tests covering at least 80% of the lines in the server and in the screens.
 - **Automatic checks**: on every git commit, every Claude Code turn and every push to GitHub, and a guard on `.env`.
@@ -62,6 +63,8 @@ Not included, as agreed: everything under "Not included" in `docs/spec.md`, such
 - Moving to a hosted database such as Supabase's Postgres has not been started. The app refuses any database address that isn't a SQLite file. Moving would need a Python driver, code to create the tables there, and a trial run.
 - Starlette suggests replacing `httpx`, used only by the server tests, with `httpx2`. `httpx` still works, so that one notice is silenced in `pyproject.toml`.
 - The dashboard and pipeline were compared with the chosen mockup pixel by pixel, using the mockup's own data, and match. One difference is deliberate: below about 1,540 pixels wide, the small graphics beside the headline figures are slightly smaller than the mockup's, so figures over $1 million don't touch them.
+- The dashboard's date and the pipeline's Add deal button have since moved up level with the page title, beside the button for light and dark mode. Otherwise light mode looks as it did before dark mode was added, compared pixel by pixel.
+- The name the browser stores the mode under is written in both `frontend/index.html` and `frontend/src/lib/mode.ts`, because the first runs before the app's code loads. If they ever differ, the tests fail.
 - The menu's icons are drawn in `frontend/src/components/icons.tsx` to match the mockup. The others are Lucide's.
 - Tested on Windows, and on Linux by the checks on GitHub. Mac is untried.
 

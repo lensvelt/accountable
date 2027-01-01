@@ -6,12 +6,43 @@
 @theme {
   /* Only the brand's colors exist, so nothing else can be used by accident. */
   --color-*: initial;
+
+  /* The same in both modes: the sidebar, and text on bright or dark blocks of color. */
   --color-white: #ffffff;
-  --color-page: #f0f4f5;
   --color-midnight: #073b4c;
   --color-mist: #cdd8db;
+  --color-negotiation: #0c6a8a;
+  --color-lost: #4a6672;
+  --color-danger: #c2224b;
+  --color-danger-hover: #a81c40;
+
+  /* Surfaces. Hover cards, lists and a card being dragged float over panels. */
+  --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-float: #ffffff;
+  --color-choice: #dff0f6;
+  --color-button-hover: #cdd8db;
+  --color-backdrop: rgb(7 59 76 / 0.4);
+
+  /* Won and short messages, and the text on them. */
+  --color-solid: #073b4c;
+  --color-on-solid: #ffffff;
+
+  /* Text and lines. */
+  --color-ink: #073b4c;
   --color-muted: #4a6672;
+  --color-link: #0c6a8a;
+  --color-error: #c2224b;
   --color-outline: #6b8591;
+  --color-outline-disabled: #cdd8db;
+  --color-scrollbar: #a9bac1;
+
+  /* Charts: the revenue lines, and the counts inside two of the deals won bars. */
+  --color-sea-line: #04775a;
+  --color-count-current: #073b4c;
+  --color-count-pointed: #ffffff;
+
+  /* The brand's shapes. For labels, "deep" is the text and "pale" the background. */
   --color-sea: #06d6a0;
   --color-sea-hover: #05c793;
   --color-sea-deep: #04775a;
@@ -28,7 +59,6 @@
   --color-gray-pale: #e3eaec;
   --color-raspberry: #ef476f;
   --color-raspberry-deep: #c2224b;
-  --color-raspberry-hover: #a81c40;
   --color-raspberry-pale: #fde8ed;
 
   --font-sans: 'Instrument Sans Variable', sans-serif;
@@ -66,13 +96,60 @@
   }
 }
 
+/* Dark mode: the same names with other values. Names not listed here are the same in both modes. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-panel: #07313e;
+  --color-float: #16404f;
+  --color-choice: #204e5f;
+  --color-button-hover: #285567;
+  --color-backdrop: rgb(1 12 16 / 0.6);
+
+  --color-solid: #cdd8db;
+  --color-on-solid: #073b4c;
+
+  --color-ink: #cdd8db;
+  --color-muted: #a9bbc2;
+  --color-link: #5cbfe0;
+  --color-error: #ff8da6;
+  --color-outline-disabled: #285567;
+  --color-scrollbar: #6b8591;
+
+  --color-sea-line: #06d6a0;
+  --color-count-current: #ffffff;
+  --color-count-pointed: #073b4c;
+
+  --color-sea-deep: #5fe8c4;
+  --color-sea-pale: #0b4f43;
+  --color-marigold-deep: #ffd27a;
+  --color-marigold-pale: #57451a;
+  --color-coral-deep: #fbb39c;
+  --color-coral-pale: #683a2c;
+  --color-cerulean-deep: #7ccbe6;
+  --color-cerulean-pale: #0d4f69;
+  --color-gray-pale: #1a4655;
+  --color-raspberry-deep: #ff9db3;
+  --color-raspberry-pale: #6b2440;
+}
+
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
   body {
     background: var(--color-page);
-    color: var(--color-midnight);
+    color: var(--color-ink);
     font-size: 15px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* A drop-down's list is drawn by the browser, and floats over panels like the others. */
+  option {
+    background: var(--color-float);
   }
 
   button:not(:disabled),
@@ -83,7 +160,7 @@
   /* Chrome doesn't count the calendar button inside a date box as :focus-visible. */
   input[type^='date']:focus-within,
   :focus-visible {
-    outline: 3px solid var(--color-cerulean-deep);
+    outline: 3px solid var(--color-link);
     outline-offset: 2px;
   }
 

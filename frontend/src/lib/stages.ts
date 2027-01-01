@@ -21,7 +21,7 @@ export const STAGE_TONE: Record<Stage, Tone> = {
   Qualified: 'marigold',
   Proposal: 'coral',
   Negotiation: 'cerulean',
-  Won: 'midnight',
+  Won: 'solid',
   Lost: 'gray',
 }
 
@@ -37,6 +37,6 @@ export const STAGE_COLOR: Record<Stage, string> = {
   Qualified: 'var(--color-marigold)',
   Proposal: 'var(--color-coral)',
   Negotiation: 'var(--color-cerulean)',
-  Won: 'var(--color-midnight)',
+  Won: 'var(--color-solid)',
   Lost: 'var(--color-outline)',
 }

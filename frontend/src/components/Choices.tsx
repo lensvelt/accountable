@@ -17,7 +17,7 @@ export function Choices<Choice extends string>(props: ChoicesProps<Choice>) {
       {choices.map((choice) => (
         <label
           key={choice}
-          className="cursor-pointer rounded-lg px-3 py-1 font-medium text-muted transition-colors hover:text-midnight has-checked:bg-white has-checked:text-midnight has-checked:shadow-card has-focus-visible:outline-3 has-focus-visible:outline-cerulean-deep"
+          className="cursor-pointer rounded-lg px-3 py-1 font-medium text-muted transition-colors hover:text-ink has-checked:bg-panel has-checked:text-ink has-checked:shadow-card has-focus-visible:outline-3 has-focus-visible:outline-link"
         >
           <input
             type="radio"

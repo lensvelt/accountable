@@ -89,10 +89,10 @@ export function FormDialog<Values extends object>(props: FormDialogProps<Values>
   return (
     <Dialog.Root open onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-20 animate-appear bg-midnight/40" />
+        <Dialog.Overlay className="fixed inset-0 z-20 animate-appear bg-backdrop" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-20 flex max-h-[calc(100vh-48px)] w-[560px] -translate-1/2 animate-appear flex-col rounded-panel bg-white shadow-float"
+          className="fixed top-1/2 left-1/2 z-20 flex max-h-[calc(100vh-48px)] w-[560px] -translate-1/2 animate-appear flex-col rounded-panel bg-panel shadow-float"
           onOpenAutoFocus={(event) => {
             event.preventDefault()
             const first = form.current?.querySelector<HTMLInputElement>('input, textarea, button')
@@ -112,7 +112,7 @@ export function FormDialog<Values extends object>(props: FormDialogProps<Values>
             </div>
             <div className="flex items-center justify-end gap-2 px-6 pt-4 pb-5">
               {problem && (
-                <p role="alert" className="mr-auto text-sm font-medium text-raspberry-deep">
+                <p role="alert" className="mr-auto text-sm font-medium text-error">
                   {problem}
                 </p>
               )}

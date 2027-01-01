@@ -19,7 +19,11 @@ import { DeleteDeal } from './DeleteDeal'
 export function DealPage() {
   const id = useRecordId()
   // The key gives each deal a fresh page, so a half-typed note can't follow you to another.
-  return <Loaded query={useDeal(id)}>{(data) => <View key={id} data={data} />}</Loaded>
+  return (
+    <Loaded wholePage query={useDeal(id)}>
+      {(data) => <View key={id} data={data} />}
+    </Loaded>
+  )
 }
 
 const DATE_NAME: Partial<Record<Deal['stage'], string>> = { Won: 'Date won', Lost: 'Date lost' }

@@ -11,7 +11,7 @@ const HEIGHT = 272
 const EDGE = { top: 34, right: 34, bottom: 30, left: 50 }
 const BASE = HEIGHT - EDGE.bottom
 
-const DEEP_SEA = 'var(--color-sea-deep)'
+const LINE = 'var(--color-sea-line)'
 
 export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
   const id = useId()
@@ -56,7 +56,7 @@ export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
   const curve = {
     dataKey: 'revenue',
     type: 'monotone',
-    stroke: DEEP_SEA,
+    stroke: LINE,
     strokeLinecap: 'round',
     fill: `url(#${id}-fade)`,
     isAnimationActive: false,
@@ -193,7 +193,7 @@ export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
                       y={y(shown[peak]) - 17}
                       textAnchor="middle"
                       fontSize={13}
-                      className="num fill-midnight font-semibold"
+                      className="num fill-ink font-semibold"
                     >
                       {shortMoney(shown[peak])}
                     </text>
@@ -226,13 +226,6 @@ export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
 const Dot = ({ x, y, size }: { x: number; y: number; size: number }) => (
   <>
     <circle cx={x} cy={y} r={size + 5} fill="var(--color-sea)" opacity={0.3} />
-    <circle
-      cx={x}
-      cy={y}
-      r={size}
-      fill="var(--color-sea)"
-      stroke="var(--color-sea-deep)"
-      strokeWidth={2.5}
-    />
+    <circle cx={x} cy={y} r={size} fill="var(--color-sea)" stroke={LINE} strokeWidth={2.5} />
   </>
 )

@@ -8,7 +8,7 @@ export type FormState<Values> = {
 }
 
 const BOX =
-  'w-full rounded-card border border-outline bg-white px-3 py-2 disabled:border-mist disabled:bg-page disabled:text-muted aria-invalid:border-raspberry-deep'
+  'w-full rounded-card border border-outline bg-panel px-3 py-2 disabled:border-outline-disabled disabled:bg-page disabled:text-muted aria-invalid:border-error'
 
 type FieldProps = {
   label: string
@@ -47,7 +47,7 @@ export function Field({ label, required, error, className = '', children }: Fiel
         'aria-required': required,
       })}
       {error && (
-        <p id={errorId} className="mt-1 text-sm font-medium text-raspberry-deep">
+        <p id={errorId} className="mt-1 text-sm font-medium text-error">
           {error}
         </p>
       )}

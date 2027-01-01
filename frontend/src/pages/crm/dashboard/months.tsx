@@ -42,7 +42,7 @@ export const MonthName = ({ x, y, month, strong, size = 12 }: MonthNameProps) =>
     y={y}
     textAnchor="middle"
     fontSize={size}
-    className={`num ${strong ? 'fill-midnight font-semibold' : 'fill-muted'}`}
+    className={`num ${strong ? 'fill-ink font-semibold' : 'fill-muted'}`}
   >
     {formatMonth(month)}
   </text>

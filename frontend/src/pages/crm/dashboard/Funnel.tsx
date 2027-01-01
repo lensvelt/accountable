@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from 'react'
-import type { Dashboard } from '../../../api/types'
+import type { Dashboard, Stage } from '../../../api/types'
 import { HoverCard } from '../../../components/HoverCard'
 import { TextVersion } from '../../../components/TextVersion'
 import { funnelShape, percentage } from '../../../lib/charts'
@@ -14,6 +14,12 @@ const BODY = HEIGHT - TOP - 30
 const MIDDLE = TOP + BODY / 2
 /** The least height that the two lines of figures fit inside. */
 const ROOM_FOR_FIGURES = 56
+
+/** The figures written on a stage. The other stages are bright, and take dark text. */
+const INK_INSIDE: Partial<Record<Stage, string>> = {
+  Negotiation: 'fill-white',
+  Won: 'fill-on-solid',
+}
 
 type FunnelProps = { stages: Dashboard['funnel']; dealsWon: number }
 
@@ -51,10 +57,9 @@ export function Funnel({ stages, dealsWon }: FunnelProps) {
         <svg width={width} height={HEIGHT} className="overflow-visible">
           {shape.map(({ x, height, path, shift }, index) => {
             const { stage } = stages[index]
-            const dark = stage === 'Negotiation' || stage === 'Won'
-            // Figures that don't fit inside go above, where dark text is readable.
+            // Figures that don't fit inside go above, on the panel.
             const inside = (stages[index].value / Math.max(1, first)) * BODY >= ROOM_FOR_FIGURES
-            const ink = inside && dark ? 'fill-white' : 'fill-midnight'
+            const ink = inside ? (INK_INSIDE[stage] ?? 'fill-midnight') : 'fill-ink'
             const baseline = inside ? MIDDLE + 2 : MIDDLE - height / 2 - 26
             const left = x + (index ? 14 : 2)
             const ofFirst = percentage(stages[index].value, first)
@@ -70,16 +75,16 @@ export function Funnel({ stages, dealsWon }: FunnelProps) {
                 <path
                   d={path}
                   transform={`translate(0 ${shift})`}
-                  fill={stage === 'Negotiation' ? 'var(--color-cerulean-deep)' : STAGE_COLOR[stage]}
+                  fill={stage === 'Negotiation' ? 'var(--color-negotiation)' : STAGE_COLOR[stage]}
                 />
                 {index > 0 && (
                   <path
                     d={`M${x} ${MIDDLE - height / 2 - 1}v${height + 2}`}
-                    stroke="white"
+                    stroke="var(--color-panel)"
                     strokeWidth={3}
                   />
                 )}
-                <text x={left} y={16} fontSize={14} className="fill-midnight font-[600]">
+                <text x={left} y={16} fontSize={14} className="fill-ink font-[600]">
                   {stage}
                 </text>
                 <text

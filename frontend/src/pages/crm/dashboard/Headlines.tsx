@@ -54,7 +54,7 @@ function Tile({ title, figure, count, note, children }: TileProps) {
   return (
     <section
       aria-label={title}
-      className="relative rounded-panel bg-white px-5 py-4.5 whitespace-nowrap shadow-panel"
+      className="relative rounded-panel bg-panel px-5 py-4.5 whitespace-nowrap shadow-panel"
     >
       <h2>{title}</h2>
       <p
@@ -93,7 +93,7 @@ function TrendLine({ values }: { values: number[] }) {
       <path
         d={smoothPath(points)}
         fill="none"
-        stroke="var(--color-sea-deep)"
+        stroke="var(--color-sea-line)"
         strokeWidth={2.5}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -103,7 +103,7 @@ function TrendLine({ values }: { values: number[] }) {
         cy={y}
         r={4}
         fill="var(--color-sea)"
-        stroke="var(--color-sea-deep)"
+        stroke="var(--color-sea-line)"
         strokeWidth={2}
       />
     </svg>
@@ -175,7 +175,7 @@ function ShareRing({ share }: { share: number }) {
             transform="rotate(-90)"
           />
         )}
-        <text y={4} textAnchor="middle" fontSize={11} className="num fill-midnight font-semibold">
+        <text y={4} textAnchor="middle" fontSize={11} className="num fill-ink font-semibold">
           {Math.round(shown * 100)}%
         </text>
       </g>

@@ -45,6 +45,10 @@ export function resetData() {
   })
 }
 
+/** Makes every page this test opens start in dark mode, as if it had been chosen earlier. */
+export const openInDarkMode = (page: Page) =>
+  page.addInitScript(() => localStorage.setItem('accountable-mode', 'dark'))
+
 /** What Chrome reports when the server turns down a form. */
 export const REFUSED = /status of 422/
 export const NOT_FOUND = /status of 404/

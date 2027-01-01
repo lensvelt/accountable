@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -22,6 +23,13 @@ export function fakeServer(answer: (call: Call) => Reply) {
     return new Response(status === 204 ? null : JSON.stringify(reply.body), { status })
   })
   return calls
+}
+
+/** Sets the page's mode as opening it in a browser does, with the script in `index.html`. */
+export function openPage() {
+  delete document.documentElement.dataset.mode
+  const [, script] = readFileSync('index.html', 'utf8').match(/<script>(.*?)<\/script>/s)!
+  new Function(script)()
 }
 
 /** Shows something at an address, with everything the real app puts around it. */

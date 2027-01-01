@@ -42,7 +42,7 @@ export function DeleteDialog<Impact>(props: DeleteDialogProps<Impact>) {
     >
       {impact.data !== undefined && warning(impact.data).map((line) => <p key={line}>{line}</p>)}
       {problem && (
-        <p role="alert" className="font-medium text-raspberry-deep">
+        <p role="alert" className="font-medium text-error">
           {problem.message}
         </p>
       )}

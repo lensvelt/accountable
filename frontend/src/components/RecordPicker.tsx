@@ -92,7 +92,7 @@ export function RecordPicker(props: RecordPickerProps) {
                 type="button"
                 aria-label={`Clear ${label.toLowerCase()}`}
                 onClick={() => onChange(null)}
-                className="absolute top-1/2 right-8 grid size-6 -translate-y-1/2 place-items-center rounded bg-white text-muted hover:text-midnight"
+                className="absolute top-1/2 right-8 grid size-6 -translate-y-1/2 place-items-center rounded bg-panel text-muted hover:text-ink"
               >
                 <X size={15} aria-hidden />
               </button>
@@ -104,7 +104,7 @@ export function RecordPicker(props: RecordPickerProps) {
               align="start"
               sideOffset={4}
               aria-label={`Choose ${noun}`}
-              className="z-40 w-(--radix-popover-trigger-width) min-w-72 animate-appear overflow-hidden rounded-card bg-white shadow-float"
+              className="z-40 w-(--radix-popover-trigger-width) min-w-72 animate-appear overflow-hidden rounded-card bg-float shadow-float"
             >
               <Command shouldFilter={false} label={`Choose ${noun}`}>
                 <Command.Input
@@ -129,7 +129,7 @@ export function RecordPicker(props: RecordPickerProps) {
                             key={option.id}
                             value={String(option.id)}
                             onSelect={() => choose(option.id)}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 data-[selected=true]:bg-cerulean-pale"
+                            className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 data-[selected=true]:bg-choice"
                           >
                             <span className="min-w-0 flex-1">
                               <span className="block truncate">{option.name}</span>

@@ -29,7 +29,7 @@ function Ring({ card: { stage, probability } }: { card: Card }) {
   const fill = `conic-gradient(${STAGE_COLOR[stage]} ${probability}%, var(--color-gray-pale) 0)`
   return (
     <span className="grid size-10 place-items-center rounded-full" style={{ background: fill }}>
-      <span className="num grid size-8 place-items-center rounded-full bg-white text-[10.5px] font-semibold">
+      <span className="num grid size-8 place-items-center rounded-full bg-panel text-[10.5px] font-semibold">
         {probability}%
       </span>
     </span>

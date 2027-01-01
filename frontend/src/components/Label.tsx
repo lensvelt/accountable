@@ -5,7 +5,7 @@ const TONES = {
   marigold: 'bg-marigold-pale text-marigold-deep',
   coral: 'bg-coral-pale text-coral-deep',
   cerulean: 'bg-cerulean-pale text-cerulean-deep',
-  midnight: 'bg-midnight text-white',
+  solid: 'bg-solid text-on-solid',
   gray: 'bg-gray-pale text-muted',
   raspberry: 'bg-raspberry-pale text-raspberry-deep',
 }

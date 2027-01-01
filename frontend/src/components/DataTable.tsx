@@ -187,7 +187,7 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
             placeholder={`Search ${noun}s`}
             value={search}
             onChange={(event) => change({ q: event.target.value })}
-            className="w-full rounded-card border border-outline bg-white py-2 pr-3 pl-9.5 placeholder:text-muted"
+            className="w-full rounded-card border border-outline bg-panel py-2 pr-3 pl-9.5 placeholder:text-muted"
           />
         </div>
         {filter?.control}
@@ -197,7 +197,7 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
         <div className="ml-auto">{add}</div>
       </div>
 
-      <div className="rounded-panel bg-white shadow-panel">
+      <div className="rounded-panel bg-panel shadow-panel">
         {rows.length === 0 ? (
           <EmptyState message={`No ${noun}s yet. Add the first one to get started.`} action={add} />
         ) : found.length === 0 ? (
@@ -228,7 +228,7 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
                 ))}
                 <th
                   scope="col"
-                  className="w-22 rounded-tr-panel bg-white shadow-[0_1px_0_var(--color-gray-pale)]"
+                  className="w-22 rounded-tr-panel bg-panel shadow-[0_1px_0_var(--color-gray-pale)]"
                 >
                   <span className="sr-only">Edit and delete</span>
                 </th>
@@ -297,12 +297,12 @@ function Heading<Row>({ column, numeric, active, descending, onSort }: HeadingPr
       scope="col"
       style={{ width: column.width }}
       aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}
-      className="h-12 bg-white px-3 text-sm font-semibold shadow-[0_1px_0_var(--color-gray-pale)] first:rounded-tl-panel first:pl-5.5"
+      className="h-12 bg-panel px-3 text-sm font-semibold shadow-[0_1px_0_var(--color-gray-pale)] first:rounded-tl-panel first:pl-5.5"
     >
       <button
         type="button"
         onClick={onSort}
-        className={`flex w-full items-center gap-1 rounded hover:text-midnight ${active ? '' : 'text-muted'} ${numeric ? 'flex-row-reverse' : ''}`}
+        className={`flex w-full items-center gap-1 rounded hover:text-ink ${active ? '' : 'text-muted'} ${numeric ? 'flex-row-reverse' : ''}`}
       >
         {column.heading}
         {active && <Arrow size={14} aria-hidden className="shrink-0" />}

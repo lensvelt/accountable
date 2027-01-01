@@ -204,20 +204,20 @@ The brand skill, in `.claude/skills/brand/`, is the authority on the brand. This
 | Use | Light mode | Dark mode |
 |---|---|---|
 | Page background | `#F0F4F5` | `#04232E` |
-| Panels, cards, dialogs, inputs | White | Black `#000000` |
-| Hover cards and lists to choose from | White | `#16323D` |
+| Panels, cards, dialogs, inputs | White | Dark teal `#07313E` |
+| Hover cards, lists to choose from, and a pipeline card being dragged | White | `#16404F` |
 | Main text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
 | Secondary text | `#4A6672` | `#A9BBC2` |
 | Main button, active menu item | Sea Green `#06D6A0` with Midnight text | The same |
-| Other buttons | `#E3EAEC` with Midnight text | `#16323D` with Sea Mist text |
-| Other buttons when pointed at, highlighted choice in a list | Sea Mist `#CDD8DB` for buttons, `#DFF0F6` for choices | `#24495A` |
+| Other buttons | `#E3EAEC` with Midnight text | `#1A4655` with Sea Mist text |
+| Other buttons when pointed at, highlighted choice in a list | Sea Mist `#CDD8DB` for buttons, `#DFF0F6` for choices | `#285567` for buttons, `#204E5F` for choices |
 | Sidebar | Midnight with Sea Mist `#CDD8DB` text | The same |
 | Input outlines | `#6B8591` | The same |
 | Links, focus ring | Deep Cerulean `#0C6A8A` | `#5CBFE0` |
 | Delete button | Deep Raspberry `#C2224B` with white text | The same |
 | Error text | Deep Raspberry `#C2224B` | `#FF8DA6` |
 | Short messages, such as "Contact saved" | Midnight with white text | Sea Mist with Midnight text |
-| Behind an open dialog | Midnight at 40% | Midnight at 70% |
+| Behind an open dialog | Midnight at 40% | Almost black `#010C10` at 60% |
 
 In light mode, small labels use a pale tint with darker text of the same color. In dark mode they use a dark tint with lighter text. Every pairing of text and background, above and below, passes 4.5 to 1.
 
@@ -235,18 +235,18 @@ In dark mode the shape colors stay the same, except Won:
 
 | Name | Shape color | Label text | Label background |
 |---|---|---|---|
-| Sea Green | `#06D6A0` | `#5FE8C4` | `#0A3329` |
-| Marigold | `#FFC145` | `#FFD27A` | `#3A2C0C` |
-| Coral | `#F78C6B` | `#FBB39C` | `#43231A` |
-| Cerulean | `#118AB2` | `#7CCBE6` | `#0B3546` |
+| Sea Green | `#06D6A0` | `#5FE8C4` | `#0B4F43` |
+| Marigold | `#FFC145` | `#FFD27A` | `#57451A` |
+| Coral | `#F78C6B` | `#FBB39C` | `#683A2C` |
+| Cerulean | `#118AB2` | `#7CCBE6` | `#0D4F69` |
 | Won | Sea Mist `#CDD8DB` | Midnight | `#CDD8DB` |
-| Gray | `#6B8591` | `#A9BBC2` | `#16323D` |
-| Raspberry | `#EF476F` | `#FF9DB3` | `#4A1526` |
+| Gray | `#6B8591` | `#A9BBC2` | `#1A4655` |
+| Raspberry | `#EF476F` | `#FF9DB3` | `#6B2440` |
 
 - Every color is a named value, set for both modes in one place, `theme.css`. Screens use the names and never set a color for one mode themselves.
 - Text on a bright color, such as the main button, stays Midnight in both modes.
-- Midnight would almost disappear on black, so Won and short messages turn Sea Mist in dark mode.
-- Shadows hardly show in dark mode. Black dialogs stand out because the page behind them is tinted with Midnight, and hover cards and lists because they are lighter than the panels under them.
+- Midnight would almost disappear on the dark panels, so Won and short messages turn Sea Mist in dark mode.
+- Shadows hardly show in dark mode. Dialogs stand out because the page behind them is darkened, and hover cards, lists and a card being dragged because they are lighter than what is under them.
 - Stage and status labels always carry their name.
 - White on the brand's own Cerulean or Raspberry is too faint for small text, at 3.96 and 3.62 to 1. The darker versions go behind or as small text, and the exact brand colors are for larger shapes.
 - Raspberry is the alert color, so Won isn't given it even though it is fifth in the brand's order.
@@ -304,7 +304,7 @@ A fixed 208px sidebar on the left holds the name "Accountable" and the five sect
 - Four panels across the top hold the headline figures, each with a short line of context below it: last month's figure, the number of open deals, or "Value times probability". Each also has a small live graphic: a trend line of 12 months' revenue, mini bars of the last 8 months' deals, the open stages as a split bar, and a ring showing expected revenue as a share of the open pipeline. Figures of $10 million or more are shortened to fit, and the graphics shrink in windows narrower than about 1,540 pixels.
 - Below them, the charts take the wider left side. Follow-ups and Recent activity share a 372px column on the right, which ends level with the charts.
 - The summary line is built from real figures. With nothing outstanding it says "No overdue follow-ups and no late deals."
-- **Revenue won**: the centerpiece, with the 12-month total beside its title. A smooth deep Sea Green curve (`#04775A`) over a Sea Green area that fades towards the bottom. The curve passes through every month's exact figure and never goes beyond the months on either side. The best month is marked with its figure. The current month is dotted, because it isn't finished. A faint dotted line marks the average of the 11 finished months. Plain Sea Green is too faint for a thin line on white, but not on black, so in dark mode the curve is Sea Green `#06D6A0`.
+- **Revenue won**: the centerpiece, with the 12-month total beside its title. A smooth deep Sea Green curve (`#04775A`) over a Sea Green area that fades towards the bottom. The curve passes through every month's exact figure and never goes beyond the months on either side. The best month is marked with its figure. The current month is dotted, because it isn't finished. A faint dotted line marks the average of the 11 finished months. Plain Sea Green is too faint for a thin line on white, but not on dark teal, so in dark mode the curve is Sea Green `#06D6A0`.
 - **Deals won**: rounded Sea Green bars on tracks in the page background color, with the count inside each and the total beside the title. The current month is fainter, and in dark mode its count is white. The month pointed at is deep Sea Green with a white count, or in dark mode light Sea Green `#5FE8C4` with a Midnight count.
 - **Open pipeline**: one horizontal bar per open stage, in its stage color. The full bar is total value and the solid part is expected revenue, with both figures written above it.
 - **Sales funnel**: one flowing shape that narrows from New on the left to Won on the right, in stage colors. Negotiation uses deep Cerulean so its white figures are readable. Won's figures are white, or Midnight in dark mode. The gaps between stages are the panel's color. Each stage shows its name, its value, its share of the value at New, and the share that moved on to the next stage. Won shows the number of deals instead of a share moved on. Figures that don't fit inside a stage go above it.
@@ -328,8 +328,8 @@ Search on the left, the status filter beside it on Contacts, then the count, and
 - Six equal columns fill the width, at least 160px each. The page itself doesn't scroll. Each column's cards scroll on their own, while its heading and Add deal button stay in view.
 - A column's heading is a solid block in its stage color, with the stage name, number of deals, total value (largest) and expected revenue. New, Qualified and Proposal have Midnight text. Negotiation uses deep Cerulean `#0C6A8A`, Won uses Midnight and Lost uses dark gray `#4A6672`, all with white text, so the small figures stay readable. The headings are the same in dark mode, except that Won is Sea Mist with Midnight text.
 - Each column's Add deal button is directly under its heading, where the new card will appear.
-- Cards are white, or black in dark mode, straight on the page background. Each has the deal's name and organization, then its value, with the close date below. A ring at the top right fills to show the probability, with the percentage written inside it. The "Late" label sits beside the value.
-- While a card is dragged, a marker shows where it will land.
+- Cards are white, or dark teal in dark mode, straight on the page background. Each has the deal's name and organization, then its value, with the close date below. A ring at the top right fills to show the probability, with the percentage written inside it. The "Late" label sits beside the value.
+- While a card is dragged, a marker shows where it will land. In dark mode the card turns a lighter teal `#16404F`, so it stands out from the cards under it.
 
 ### Forms and dialogs
 

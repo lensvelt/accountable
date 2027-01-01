@@ -2,8 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 const LOOKS = {
   primary: 'bg-sea text-midnight hover:bg-sea-hover',
-  secondary: 'bg-gray-pale text-midnight hover:bg-mist',
-  danger: 'bg-raspberry-deep text-white hover:bg-raspberry-hover',
+  secondary: 'bg-gray-pale text-ink hover:bg-button-hover',
+  danger: 'bg-danger text-white hover:bg-danger-hover',
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof LOOKS }
@@ -28,7 +28,7 @@ export function IconButton({ label, children, ...rest }: IconButtonProps) {
       type="button"
       aria-label={label}
       title={label}
-      className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-gray-pale hover:text-midnight"
+      className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-gray-pale hover:text-ink"
       {...rest}
     >
       {children}

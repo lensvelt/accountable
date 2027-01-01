@@ -93,7 +93,7 @@ export function ActivityForm({ owner }: { owner: Owner }) {
           </Button>
         </div>
         {add.error && !placed && (
-          <p role="alert" className="text-sm font-medium text-raspberry-deep">
+          <p role="alert" className="text-sm font-medium text-error">
             {add.error.message}
           </p>
         )}

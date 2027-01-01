@@ -43,13 +43,20 @@ test('each stage shows its value, its share of New, and what moved on', () => {
   ])
 })
 
-test('figures that do not fit inside a stage go above it, in dark text', () => {
+test('figures that do not fit inside a stage go above it, in the main text color', () => {
   render(<Funnel stages={STAGES} dealsWon={1} />)
   const inside = within(stage('Negotiation')).getByText('$90K')
   const above = within(stage('Won')).getByText('$13K')
   expect(Number(above.getAttribute('y'))).toBeLessThan(Number(inside.getAttribute('y')))
   expect(inside).toHaveClass('fill-white')
-  expect(above).toHaveClass('fill-midnight')
+  expect(above).toHaveClass('fill-ink')
+})
+
+test("Won's figures, when they fit inside, take the color for text on its block", () => {
+  const stages = STAGES.map((each) => (each.stage === 'Won' ? { ...each, value: 80_000 } : each))
+  render(<Funnel stages={stages} dealsWon={4} />)
+  expect(within(stage('Won')).getByText('$80K')).toHaveClass('fill-on-solid')
+  expect(within(stage('New')).getByText('$200K')).toHaveClass('fill-midnight')
 })
 
 test('pointing at a stage fades the others and shows its exact figures', () => {

@@ -117,6 +117,7 @@ function MonthBar({ x, width, deals, share, current, hot, faded }: MonthBarProps
   const height = deals > 0 ? Math.max(width, share * TRACK) : 0
   const top = TOP + TRACK - height
   const round = width / 2
+  const ink = hot ? 'fill-count-pointed' : current ? 'fill-count-current' : 'fill-midnight'
   return (
     <g opacity={faded ? 0.4 : 1} className="transition-opacity duration-150">
       <rect x={x} y={TOP} width={width} height={TRACK} rx={round} fill="var(--color-page)" />
@@ -136,7 +137,7 @@ function MonthBar({ x, width, deals, share, current, hot, faded }: MonthBarProps
             y={top + round + 5}
             textAnchor="middle"
             fontSize={Math.round(deals) > 99 ? 9 : 12}
-            className={`num font-semibold ${hot ? 'fill-white' : 'fill-midnight'}`}
+            className={`num font-semibold ${ink}`}
           >
             {Math.round(deals)}
           </text>

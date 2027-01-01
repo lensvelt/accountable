@@ -17,8 +17,8 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open onOpenChange={(open) => !open && props.onCancel()}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-30 animate-appear bg-midnight/40" />
-        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-30 w-[440px] -translate-1/2 animate-appear rounded-panel bg-white p-6 shadow-float">
+        <AlertDialog.Overlay className="fixed inset-0 z-30 animate-appear bg-backdrop" />
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-30 w-[440px] -translate-1/2 animate-appear rounded-panel bg-panel p-6 shadow-float">
           <AlertDialog.Title className="text-lg font-semibold wrap-anywhere">
             {props.title}
           </AlertDialog.Title>

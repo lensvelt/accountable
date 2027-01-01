@@ -135,7 +135,7 @@ function FollowUp({ entry, date }: { entry: Entry; date: string }) {
         aria-label={`Follow-up done: ${entry.description}`}
         disabled={edit.isPending}
         onClick={toggle}
-        className={`grid size-5 place-items-center rounded-full border-2 ${entry.done ? 'border-sea-deep bg-sea' : 'border-outline hover:border-sea-deep hover:bg-sea-pale'}`}
+        className={`grid size-5 place-items-center rounded-full border-2 ${entry.done ? 'border-sea-deep bg-sea text-midnight' : 'border-outline hover:border-sea-deep hover:bg-sea-pale'}`}
       >
         {entry.done && <Check size={12} strokeWidth={3.5} aria-hidden />}
       </button>

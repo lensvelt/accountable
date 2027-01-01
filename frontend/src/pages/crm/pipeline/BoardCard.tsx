@@ -14,7 +14,7 @@ export function BoardCard({ card }: { card: Card }) {
       draggable={false}
       aria-describedby={attributes['aria-describedby']}
       aria-roledescription="draggable card"
-      className={`block cursor-grab rounded-card bg-white px-3 py-2.5 shadow-card select-none ${isDragging ? 'opacity-35' : ''}`}
+      className={`block cursor-grab rounded-card bg-panel px-3 py-2.5 shadow-card select-none ${isDragging ? 'opacity-35' : ''}`}
       {...listeners}
     >
       <CardView card={card} />

@@ -14,7 +14,7 @@ export function EntryOwner({
       ? [`/contacts/${entry.contact_id}`, entry.contact_name]
       : [`/deals/${entry.deal_id}`, entry.deal_name]
   return (
-    <Link to={to} className="rounded hover:text-cerulean-deep hover:underline">
+    <Link to={to} className="rounded hover:text-link hover:underline">
       {name}
       {withOrganization && entry.organization_name && `, ${entry.organization_name}`}
     </Link>

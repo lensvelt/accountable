@@ -20,7 +20,11 @@ import { DeleteOrganization } from './DeleteOrganization'
 import { OrganizationForm } from './OrganizationForm'
 
 export function OrganizationPage() {
-  return <Loaded query={useOrganization(useRecordId())}>{(data) => <View data={data} />}</Loaded>
+  return (
+    <Loaded wholePage query={useOrganization(useRecordId())}>
+      {(data) => <View data={data} />}
+    </Loaded>
+  )
 }
 
 function View({ data }: { data: OrganizationDetails }) {

@@ -99,7 +99,7 @@ function Figures({ data }: { data: Dashboard }) {
 
 const Total = ({ figure, children }: { figure: string; children: ReactNode }) => (
   <span className="text-sm whitespace-nowrap text-muted">
-    <b className="num font-semibold text-midnight">{figure}</b> {children}
+    <b className="num font-semibold text-ink">{figure}</b> {children}
   </span>
 )
 

@@ -24,7 +24,11 @@ import { DeleteContact } from './DeleteContact'
 export function ContactPage() {
   const id = useRecordId()
   // The key gives each contact a fresh page, so a half-typed note can't follow you to another.
-  return <Loaded query={useContact(id)}>{(data) => <View key={id} data={data} />}</Loaded>
+  return (
+    <Loaded wholePage query={useContact(id)}>
+      {(data) => <View key={id} data={data} />}
+    </Loaded>
+  )
 }
 
 function View({ data }: { data: ContactDetails }) {

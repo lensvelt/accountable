@@ -14,4 +14,4 @@ export function Details({ rows }: { rows: [label: string, value: ReactNode][] })
   )
 }
 
-export const textLink = 'rounded font-medium text-cerulean-deep hover:underline'
+export const textLink = 'rounded font-medium text-link hover:underline'
