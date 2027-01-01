@@ -15,7 +15,7 @@ A dark mode with a toggle on every page, across every section.
 ## Constraints
 
 - Light mode stays the default, and the app remembers the choice in the browser, not the database.
-- Light mode looks exactly as it does today, apart from the toggle.
+- Light mode looks exactly as it does today, apart from the toggle, and the dashboard's date and the pipeline's Add deal button, which move up level with the page title to sit beside it.
 - Colors stay in one place, as tokens, with no scattered overrides.
 - Text in dark mode meets the same contrast rules as spec.md.
 - Charts, dialogs and messages follow the mode too.
