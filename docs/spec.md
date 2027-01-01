@@ -33,7 +33,7 @@ It should feel sharp, modern and professional, and be a pleasure to use. Someone
 
 - Sign-in, user accounts, several users, or a record of who did what
 - Hosting, or use from any other computer
-- Dark mode, or a layout for phones
+- Following the computer's own dark mode setting, or a layout for phones
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
@@ -51,9 +51,12 @@ It should feel sharp, modern and professional, and be a pleasure to use. Someone
 
 - **R1** Five sections, always reachable from the sidebar: Dashboard, Organizations, Contacts, Deals, Pipeline. The app opens on the Dashboard.
 - **R2** Every page, including each record's page, has its own web address. Refresh, back and forward work as expected. An unknown address, or a record that has gone, shows a "Page not found" page with a way back to the dashboard.
-- **R3** Every change is saved to the database as it is made, and survives a refresh and a restart.
+- **R3** Every change to a record is saved to the database as it is made, and survives a refresh and a restart.
 - **R4** If a save fails, the screen says so in plain words, keeps what was typed and never shows an unsaved change as saved. If a page can't load or refresh its data, it says why and offers to try again.
 - **R5** Unknown values are shown as blank. The app never fills in a placeholder or a guess.
+- **R63** Every page, including "Page not found", has a button that switches between light and dark mode. The change is immediate, and keeps the page, its data and anything typed.
+- **R64** The app starts in light mode, whatever the computer's own setting. The choice is remembered in the browser, not the database, so it survives a refresh and a restart, and `npm run seed` doesn't change it. Another browser has its own choice. If the browser can't store it, the button still works until the page is reloaded.
+- **R65** The chosen mode covers everything on every page: charts, dialogs, lists, messages, and the browser's own parts, such as scrollbars and the calendar in a date box. A page opens in the chosen mode, with no flash of the other.
 
 ## Tables: Organizations, Contacts and Deals
 
@@ -182,7 +185,7 @@ Deleting an organization or contact never changes the dashboard's past figures.
 
 - **R54** Pages and saves respond within half a second on an ordinary laptop, with up to 2,000 records of each kind.
 - **R55** Logging a call from a contact's page takes three steps: choose Call, type, save. Adding a deal needs only a name, an organization and a value.
-- **R56** Every action can be done with the keyboard, focus is always visible, and normal text has a contrast of at least 4.5 to 1. Color is never the only signal.
+- **R56** Every action can be done with the keyboard, focus is always visible, and normal text has a contrast of at least 4.5 to 1. Color is never the only signal. All of this holds in both modes.
 - **R57** Designed for windows 1280 pixels wide and up. Narrower windows scroll rather than break.
 - **R58** No errors or warnings in the browser's console.
 - **R59** The app contacts nothing outside the computer while it is in use. The only way out is a link the salesperson clicks: an organization's website or a contact's email address.
@@ -194,24 +197,29 @@ Deleting an organization or contact never changes the dashboard's past figures.
 
 ## Look and feel
 
-The brand skill, in `.claude/skills/brand/`, is the authority on the brand. This section applies it to the product. The app is light mode only.
+The brand skill, in `.claude/skills/brand/`, is the authority on the brand. This section applies it to the product. The app has a light mode, which is the default, and a dark mode. They differ only in color: layout, type, sizes and movement are the same.
 
 ### Color
 
-| Use | Color |
-|---|---|
-| Page background | `#F0F4F5` |
-| Panels, cards, dialogs | White |
-| Main text | Midnight `#073B4C` |
-| Secondary text | `#4A6672` |
-| Main button, active menu item | Sea Green `#06D6A0` with Midnight text |
-| Other buttons | `#E3EAEC` with Midnight text |
-| Sidebar | Midnight with Sea Mist `#CDD8DB` text |
-| Input outlines | `#6B8591` |
-| Links, focus ring | Deep Cerulean `#0C6A8A` |
-| Delete button, error text | Deep Raspberry `#C2224B` |
+| Use | Light mode | Dark mode |
+|---|---|---|
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels, cards, dialogs, inputs | White | Black `#000000` |
+| Hover cards and lists to choose from | White | `#16323D` |
+| Main text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Secondary text | `#4A6672` | `#A9BBC2` |
+| Main button, active menu item | Sea Green `#06D6A0` with Midnight text | The same |
+| Other buttons | `#E3EAEC` with Midnight text | `#16323D` with Sea Mist text |
+| Other buttons when pointed at, highlighted choice in a list | Sea Mist `#CDD8DB` for buttons, `#DFF0F6` for choices | `#24495A` |
+| Sidebar | Midnight with Sea Mist `#CDD8DB` text | The same |
+| Input outlines | `#6B8591` | The same |
+| Links, focus ring | Deep Cerulean `#0C6A8A` | `#5CBFE0` |
+| Delete button | Deep Raspberry `#C2224B` with white text | The same |
+| Error text | Deep Raspberry `#C2224B` | `#FF8DA6` |
+| Short messages, such as "Contact saved" | Midnight with white text | Sea Mist with Midnight text |
+| Behind an open dialog | Midnight at 40% | Midnight at 70% |
 
-Small labels use a pale tint with darker text of the same color. Every pairing below passes 4.5 to 1.
+In light mode, small labels use a pale tint with darker text of the same color. In dark mode they use a dark tint with lighter text. Every pairing of text and background, above and below, passes 4.5 to 1.
 
 | Name | Shape color | Label text | Label background | Used for |
 |---|---|---|---|---|
@@ -223,6 +231,22 @@ Small labels use a pale tint with darker text of the same color. Every pairing b
 | Gray | `#6B8591` | `#4A6672` | `#E3EAEC` | Lost |
 | Raspberry | `#EF476F` | `#C2224B` | `#FDE8ED` | Late and overdue only |
 
+In dark mode the shape colors stay the same, except Won:
+
+| Name | Shape color | Label text | Label background |
+|---|---|---|---|
+| Sea Green | `#06D6A0` | `#5FE8C4` | `#0A3329` |
+| Marigold | `#FFC145` | `#FFD27A` | `#3A2C0C` |
+| Coral | `#F78C6B` | `#FBB39C` | `#43231A` |
+| Cerulean | `#118AB2` | `#7CCBE6` | `#0B3546` |
+| Won | Sea Mist `#CDD8DB` | Midnight | `#CDD8DB` |
+| Gray | `#6B8591` | `#A9BBC2` | `#16323D` |
+| Raspberry | `#EF476F` | `#FF9DB3` | `#4A1526` |
+
+- Every color is a named value, set for both modes in one place, `theme.css`. Screens use the names and never set a color for one mode themselves.
+- Text on a bright color, such as the main button, stays Midnight in both modes.
+- Midnight would almost disappear on black, so Won and short messages turn Sea Mist in dark mode.
+- Shadows hardly show in dark mode. Black dialogs stand out because the page behind them is tinted with Midnight, and hover cards and lists because they are lighter than the panels under them.
 - Stage and status labels always carry their name.
 - White on the brand's own Cerulean or Raspberry is too faint for small text, at 3.96 and 3.62 to 1. The darker versions go behind or as small text, and the exact brand colors are for larger shapes.
 - Raspberry is the alert color, so Won isn't given it even though it is fifth in the brand's order.
@@ -252,17 +276,17 @@ All three are bundled with the app, because loading them from Google would need 
 
 ## Screens
 
-The dashboard and pipeline follow the chosen mockup, `docs/mockups/mockup-chosen.html`, and its screenshots: `mockup-chosen-dashboard.png`, `mockup-chosen-dashboard-hover.png` and `mockup-chosen-pipeline.png`. The other screens take their style from these two. Where a mockup and this spec differ, this spec wins.
+The dashboard and pipeline follow the chosen mockup, `docs/mockups/mockup-chosen.html`, and its screenshots: `mockup-chosen-dashboard.png`, `mockup-chosen-dashboard-hover.png` and `mockup-chosen-pipeline.png`. The other screens take their style from these two. The mockup shows light mode only. Where a mockup and this spec differ, this spec wins.
 
 ### Frame
 
-A fixed 208px sidebar on the left holds the name "Accountable" and the five sections, each with an icon and label. The page title sits at the top of the content area, with the page's main buttons on the right. A record's page also has a link back to its table above the title.
+A fixed 208px sidebar on the left holds the name "Accountable" and the five sections, each with an icon and label. The page title sits at the top of the content area, with the page's main buttons on the right. At the far right, level with the title, is the button for light and dark mode, on every page. It is an icon button: a moon in light mode, named "Switch to dark mode", and a sun in dark mode, named "Switch to light mode", for screen readers and on hover. A record's page also has a link back to its table above the title.
 
 ### Dashboard
 
 ```
 +----------+-----------------------------------------------------------+
-| Account- | Dashboard                                    Mar 14, 2026 |
+| Account- | Dashboard                               Mar 14, 2026  (o) |
 | able     | 3 follow-ups are overdue and 5 deals are late.            |
 |          | [Revenue won] [Deals won] [Open pipeline] [Expected rev.] |
 | Dashboard|                                                           |
@@ -276,21 +300,21 @@ A fixed 208px sidebar on the left holds the name "Accountable" and the five sect
 +----------+-----------------------------------------------------------+
 ```
 
-- Today's date is at the top right.
-- Four white panels across the top hold the headline figures, each with a short line of context below it: last month's figure, the number of open deals, or "Value times probability". Each also has a small live graphic: a trend line of 12 months' revenue, mini bars of the last 8 months' deals, the open stages as a split bar, and a ring showing expected revenue as a share of the open pipeline. Figures of $10 million or more are shortened to fit, and the graphics shrink in windows narrower than about 1,540 pixels.
+- Today's date is at the top right, just left of the light and dark mode button, drawn as `(o)` above.
+- Four panels across the top hold the headline figures, each with a short line of context below it: last month's figure, the number of open deals, or "Value times probability". Each also has a small live graphic: a trend line of 12 months' revenue, mini bars of the last 8 months' deals, the open stages as a split bar, and a ring showing expected revenue as a share of the open pipeline. Figures of $10 million or more are shortened to fit, and the graphics shrink in windows narrower than about 1,540 pixels.
 - Below them, the charts take the wider left side. Follow-ups and Recent activity share a 372px column on the right, which ends level with the charts.
 - The summary line is built from real figures. With nothing outstanding it says "No overdue follow-ups and no late deals."
-- **Revenue won**: the centerpiece, with the 12-month total beside its title. A smooth deep Sea Green curve (`#04775A`) over a Sea Green area that fades towards the bottom. The curve passes through every month's exact figure and never goes beyond the months on either side. The best month is marked with its figure. The current month is dotted, because it isn't finished. A faint dotted line marks the average of the 11 finished months. Plain Sea Green is too faint for a thin line on white.
-- **Deals won**: rounded Sea Green bars on pale tracks, with the count inside each and the total beside the title. The current month is lighter.
+- **Revenue won**: the centerpiece, with the 12-month total beside its title. A smooth deep Sea Green curve (`#04775A`) over a Sea Green area that fades towards the bottom. The curve passes through every month's exact figure and never goes beyond the months on either side. The best month is marked with its figure. The current month is dotted, because it isn't finished. A faint dotted line marks the average of the 11 finished months. Plain Sea Green is too faint for a thin line on white, but not on black, so in dark mode the curve is Sea Green `#06D6A0`.
+- **Deals won**: rounded Sea Green bars on tracks in the page background color, with the count inside each and the total beside the title. The current month is fainter, and in dark mode its count is white. The month pointed at is deep Sea Green with a white count, or in dark mode light Sea Green `#5FE8C4` with a Midnight count.
 - **Open pipeline**: one horizontal bar per open stage, in its stage color. The full bar is total value and the solid part is expected revenue, with both figures written above it.
-- **Sales funnel**: one flowing shape that narrows from New on the left to Won on the right, in stage colors. Negotiation uses deep Cerulean so its white figures are readable. Each stage shows its name, its value, its share of the value at New, and the share that moved on to the next stage. Won shows the number of deals instead of a share moved on. Figures that don't fit inside a stage go above it.
+- **Sales funnel**: one flowing shape that narrows from New on the left to Won on the right, in stage colors. Negotiation uses deep Cerulean so its white figures are readable. Won's figures are white, or Midnight in dark mode. The gaps between stages are the panel's color. Each stage shows its name, its value, its share of the value at New, and the share that moved on to the next stage. Won shows the number of deals instead of a share moved on. Figures that don't fit inside a stage go above it.
 - Pointing at a month highlights it in both the revenue and deals won charts, and a small card shows the month, revenue, number of deals and the change from the month before. Pointing at a stage in the funnel or the open pipeline fades the others and shows its exact figures.
 - The revenue chart can be read with the left and right arrow keys, and Home and End. Each chart also has a text version for screen readers.
 - The Follow-ups and Recent activity panels each scroll inside themselves when the list is long.
 
 ### Tables
 
-Search on the left, the status filter beside it on Contacts, then the count, and Add on the right. Rows sit in one white panel, with headings that stay in view while scrolling. Edit and Delete are icon buttons with names for screen readers and on hover. They are always visible, not only on hover.
+Search on the left, the status filter beside it on Contacts, then the count, and Add on the right. Rows sit in one panel, with headings that stay in view while scrolling. Edit and Delete are icon buttons with names for screen readers and on hover. They are always visible, not only on hover.
 
 ### Record pages
 
@@ -302,9 +326,9 @@ Search on the left, the status filter beside it on Contacts, then the count, and
 
 - Open value and expected revenue sit under the page title, with Add deal on the right.
 - Six equal columns fill the width, at least 160px each. The page itself doesn't scroll. Each column's cards scroll on their own, while its heading and Add deal button stay in view.
-- A column's heading is a solid block in its stage color, with the stage name, number of deals, total value (largest) and expected revenue. New, Qualified and Proposal have Midnight text. Negotiation uses deep Cerulean `#0C6A8A`, Won uses Midnight and Lost uses dark gray `#4A6672`, all with white text, so the small figures stay readable.
+- A column's heading is a solid block in its stage color, with the stage name, number of deals, total value (largest) and expected revenue. New, Qualified and Proposal have Midnight text. Negotiation uses deep Cerulean `#0C6A8A`, Won uses Midnight and Lost uses dark gray `#4A6672`, all with white text, so the small figures stay readable. The headings are the same in dark mode, except that Won is Sea Mist with Midnight text.
 - Each column's Add deal button is directly under its heading, where the new card will appear.
-- Cards are white, straight on the page background. Each has the deal's name and organization, then its value, with the close date below. A ring at the top right fills to show the probability, with the percentage written inside it. The "Late" label sits beside the value.
+- Cards are white, or black in dark mode, straight on the page background. Each has the deal's name and organization, then its value, with the close date below. A ring at the top right fills to show the probability, with the percentage written inside it. The "Late" label sits beside the value.
 - While a card is dragged, a marker shows where it will land.
 
 ### Forms and dialogs
@@ -333,7 +357,7 @@ The server owns every rule in Part 1: stage changes, probabilities, dates, total
 | Long lists | TanStack Virtual, which draws only the rows or cards near the part in view |
 | Charts | Recharts for the line and bars; the funnel, open pipeline and small graphics are drawn for this app |
 | Drag and drop | dnd-kit, which also supports the keyboard |
-| Styling | Tailwind CSS, with only the brand's colors set up, as named values |
+| Styling | Tailwind CSS, with only the brand's colors set up, as named values for each mode |
 | Dialogs, lists to choose from and messages | Radix UI, with cmdk for searching inside a list |
 | Icons | Lucide, plus four of the sidebar's icons drawn for this app |
 | Fonts | Fontsource packages |
@@ -438,6 +462,7 @@ None of these are built now.
 | Deleting | R40 | `test_deleting.py`, `DeleteDialog.test.tsx` |
 | Dashboard | R41-R48 | `test_dashboard.py`, against a small set of data worked out by hand; `dashboard.spec.ts` |
 | Speed | R54 | `test_speed.py`, which times the server |
-| Contrast, names and labels | R56 | `accessibility.spec.ts` |
+| Light and dark mode | R63-R65 | `dark-mode.spec.ts` |
+| Contrast, names and labels | R56 | `accessibility.spec.ts`, in both modes |
 | Clean console, nothing outside contacted | R58-R59 | Checked during every browser test |
-| Look, brand and ease of use | R55-R57, Look and feel, Screens | By eye, in a walk-through of every screen in Chrome |
+| Look, brand and ease of use | R55-R57, Look and feel, Screens | By eye, in a walk-through of every screen in Chrome, in both modes |

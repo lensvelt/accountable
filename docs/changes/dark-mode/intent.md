@@ -9,7 +9,7 @@ Accountable only has a light mode, and some people prefer a dark screen.
 A dark mode with a toggle on every page, across every section.
 
 - The toggle sits at the top right of every page, level with the page title. On the dashboard it is beside the date; on other pages it is beside the page's main buttons, where there are any.
-- As the brand skill says, the page background is `#04232E`, and panels, cards and dialogs are pure black, `#000000`.
+- As the brand skill says, the page background is `#04232E`, and panels, cards and dialogs are pure black, `#000000`. The exceptions are the small cards that appear when pointing at a chart and the lists for choosing a record. They are dark blue, `#16323D`, because they open on top of black panels and would have no visible edge.
 - Won is Sea Mist `#CDD8DB` with Midnight text in dark mode: its pipeline heading, label and part of the sales funnel. Midnight would almost disappear there. Lost stays a darker gray, so the two can't be confused.
 
 ## Constraints

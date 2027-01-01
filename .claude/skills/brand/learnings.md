@@ -25,3 +25,8 @@ unexpected happened or a better approach was found.
 - Observation: looking at screenshots side by side had passed a jagged trend line, different menu icons, smaller labels and a page that scrolled by 12 pixels.
 - Action: feed the mockup's own data to the app in a browser test, then compare every text's position and style, and every pixel. Different data hides small differences.
 - Confidence: high
+
+- 2027-01-01 - Specifying dark mode
+- Observation: Midnight almost disappears on the black panels (about 1.7 to 1), and black hover cards, lists and dialogs have no visible edge, because shadows don't show on black.
+- Action: in dark mode use the values in the Color section of `docs/spec.md`: Sea Mist in place of Midnight shapes, a lighter surface for anything floating over a panel, and a Midnight tint behind dialogs.
+- Confidence: medium
