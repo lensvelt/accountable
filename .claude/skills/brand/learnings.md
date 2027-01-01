@@ -10,3 +10,8 @@ unexpected happened or a better approach was found.
 - Confidence: high / medium / low
 
 ## Entries
+
+- 2027-01-01 - Writing the MVP spec
+- Observation: white on Cerulean (3.96 to 1) and white on Raspberry (3.62 to 1) miss the 4.5 to 1 minimum for normal text. Sea Green, Marigold and Coral are also too faint for thin chart lines on white.
+- Action: for small text use the darker shades in the Color section of `docs/spec.md`, and check contrast by calculation before choosing a pairing.
+- Confidence: high
