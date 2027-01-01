@@ -1,12 +1,13 @@
 """Checks that any business area can use. Every message says how to fix the problem."""
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime
 from typing import Annotated, Any
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
+from pydantic_core import PydanticCustomError
 
 MAX_ID = 2**63 - 1
 
@@ -25,7 +26,7 @@ class FieldErrors(Exception):
         self.errors = {**(errors or {}), **more}
 
 
-def field_messages(problems: Iterable[dict[str, Any]], skip: int = 0) -> dict[str, str]:
+def field_messages(problems: Iterable[Mapping[str, Any]], skip: int = 0) -> dict[str, str]:
     """One message for each wrong field. `skip` leaves out the start of each location."""
     errors: dict[str, str] = {}
     for problem in problems:
@@ -57,7 +58,8 @@ def _clean(value: Any) -> str | None:
     if value is None:
         return None
     if not isinstance(value, str):
-        raise ValueError("Enter text.")
+        # Pydantic reports this beside the field. A TypeError would escape as a server error.
+        raise PydanticCustomError("text_needed", "Enter text.")
     try:
         value.encode()
     except UnicodeEncodeError:
@@ -71,7 +73,11 @@ def _check_length(text: str, limit: int) -> None:
         raise ValueError(f"Use {limit:,} characters or fewer.")
 
 
-def required_text(limit: int, message: str):
+# An edit can leave any field out, which reads as None. So a field that can't be blank has a type
+# that allows None, and a check that refuses it when it is sent.
+
+
+def required_text(limit: int, message: str) -> BeforeValidator:
     def check(value: Any) -> str:
         text = _clean(value)
         if text is None:
@@ -79,17 +85,17 @@ def required_text(limit: int, message: str):
         _check_length(text, limit)
         return text
 
-    return Annotated[str, BeforeValidator(check)]
+    return BeforeValidator(check, json_schema_input_type=str)
 
 
-def optional_text(limit: int):
+def optional_text(limit: int) -> BeforeValidator:
     def check(value: Any) -> str | None:
         text = _clean(value)
         if text is not None:
             _check_length(text, limit)
         return text
 
-    return Annotated[str | None, BeforeValidator(check)]
+    return BeforeValidator(check)
 
 
 _HOST = re.compile(r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9][a-z0-9-]*[a-z0-9]")
@@ -106,7 +112,7 @@ def _website(value: Any) -> str | None:
     try:
         parts = urlsplit(text)
         host = (parts.hostname or "").encode("idna").decode()
-        parts.port  # Reading it checks that it is a number.
+        _ = parts.port  # Reading it checks that it is a number.
     except ValueError:
         host = ""
     if re.search(r"\s", text) or not _HOST.fullmatch(host):
@@ -132,7 +138,7 @@ def _email(value: Any) -> str | None:
 Email = Annotated[str | None, BeforeValidator(_email)]
 
 
-def whole_number(low: int, high: int, message: str):
+def whole_number(low: int, high: int, message: str) -> BeforeValidator:
     def check(value: Any) -> int:
         if isinstance(value, float) and value.is_integer():
             value = int(value)
@@ -140,10 +146,10 @@ def whole_number(low: int, high: int, message: str):
             raise ValueError(message)
         return value
 
-    return Annotated[int, BeforeValidator(check)]
+    return BeforeValidator(check, json_schema_input_type=int)
 
 
-def choice(options: Iterable[str], message: str):
+def choice(options: Iterable[str], message: str) -> BeforeValidator:
     allowed = tuple(options)
 
     def check(value: Any) -> str:
@@ -151,10 +157,10 @@ def choice(options: Iterable[str], message: str):
             raise ValueError(message)
         return value
 
-    return Annotated[str, BeforeValidator(check)]
+    return BeforeValidator(check)
 
 
-def record_id(message: str):
+def record_id(message: str) -> BeforeValidator:
     def check(value: Any) -> int | None:
         if value is None:
             return None
@@ -162,7 +168,7 @@ def record_id(message: str):
             raise ValueError(message)
         return value
 
-    return Annotated[int | None, BeforeValidator(check)]
+    return BeforeValidator(check)
 
 
 def _optional_date(value: Any) -> date | None:
@@ -191,4 +197,4 @@ def _moment(value: Any) -> datetime:
     raise ValueError("Enter a valid date and time.")
 
 
-Moment = Annotated[datetime, BeforeValidator(_moment)]
+Moment = Annotated[datetime | None, BeforeValidator(_moment, json_schema_input_type=datetime)]

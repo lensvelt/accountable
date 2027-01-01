@@ -39,10 +39,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.middleware("http")(refuse_other_websites)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
-    app.add_exception_handler(HTTPException, http_error)
-    app.add_exception_handler(RequestValidationError, validation_error)
-    app.add_exception_handler(FieldErrors, field_errors)
-    app.add_exception_handler(Exception, unexpected_error)
+    app.exception_handler(HTTPException)(http_error)
+    app.exception_handler(RequestValidationError)(validation_error)
+    app.exception_handler(FieldErrors)(field_errors)
+    app.exception_handler(Exception)(unexpected_error)
     return app
 
 

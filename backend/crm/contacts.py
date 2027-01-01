@@ -1,13 +1,13 @@
 """Contacts: the people we deal with, including leads and customers."""
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter
 from sqlalchemy import func, select
 
 from backend.crm import records
 from backend.crm.activities import activity_impact
-from backend.crm.deals import deal_list
+from backend.crm.deals import OrganizationId, deal_list
 from backend.crm.tables import STATUSES, activities, contacts, deals, organizations
 from backend.db import Db
 from backend.fields import (
@@ -16,22 +16,21 @@ from backend.fields import (
     Form,
     choice,
     optional_text,
-    record_id,
     required_text,
 )
 
 router = APIRouter(prefix="/api/contacts")
 
-Name = required_text(200, "Enter the contact's name.")
+Name = Annotated[str | None, required_text(200, "Enter the contact's name.")]
 
 
 class ContactChanges(Form):
     name: Name = None
     email: Email = None
-    phone: optional_text(50) = None
-    job_title: optional_text(200) = None
-    organization_id: record_id("Choose an organization from the list.") = None
-    status: choice(STATUSES, "Choose Lead, Qualified or Customer.") = "Lead"
+    phone: Annotated[str | None, optional_text(50)] = None
+    job_title: Annotated[str | None, optional_text(200)] = None
+    organization_id: OrganizationId = None
+    status: Annotated[str, choice(STATUSES, "Choose Lead, Qualified or Customer.")] = "Lead"
 
 
 class NewContact(ContactChanges):

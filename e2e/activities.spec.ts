@@ -30,7 +30,10 @@ test("a deal's call shows on its main contact's page, naming the deal", async ({
   await expect(logged.getByRole('link', { name: 'Headquarters refit' })).toBeVisible()
 })
 
-test('a date can be typed a key at a time', async ({ page }) => {
+test('a date can be typed a key at a time, while the clock moves on', async ({ page }) => {
+  const time = new Date()
+  time.setHours(12, 0, 0, 0)
+  await page.clock.setFixedTime(time)
   await page.goto('/contacts?q=Mina')
   await page.getByRole('link', { name: 'Mina Park' }).click()
   const box = page.getByLabel('When it happened')
@@ -46,7 +49,11 @@ test('a date can be typed a key at a time', async ({ page }) => {
   const plain = page.locator('#plain')
   for (const each of [box, plain]) {
     await each.focus()
-    await page.keyboard.type('05050505', { delay: 30 })
+    for (const key of '05050505') {
+      await page.keyboard.press(key, { delay: 30 })
+      time.setMinutes(time.getMinutes() + 1)
+      await page.clock.setFixedTime(time)
+    }
   }
   expect(await plain.inputValue()).toContain('05-05')
   expect(await box.inputValue()).toBe(await plain.inputValue())

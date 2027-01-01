@@ -84,9 +84,7 @@ function View({ data }: { data: ContactDetails }) {
         </div>
         <div className="space-y-4">
           <ActivityForm owner={{ contact_id: data.id }} />
-          <Loaded query={timeline}>
-            {(entries) => <Timeline entries={entries} nameDeals />}
-          </Loaded>
+          <Loaded query={timeline}>{(entries) => <Timeline entries={entries} nameDeals />}</Loaded>
         </div>
       </div>
       {open === 'edit' && <ContactForm contact={data} onClose={close} />}

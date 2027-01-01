@@ -21,7 +21,10 @@ export function DashboardPage() {
     <Page
       title="Dashboard"
       summary={
-        <p className="min-h-[1.3em] font-serif text-[23px] leading-[1.3] text-muted" data-testid="summary">
+        <p
+          className="min-h-[1.3em] font-serif text-[23px] leading-[1.3] text-muted"
+          data-testid="summary"
+        >
           {data && summary(data)}
         </p>
       }
@@ -34,7 +37,8 @@ export function DashboardPage() {
 
 /** Such as "3 follow-ups are overdue and no deals are late." */
 function summary({ overdue_follow_ups, late_deals }: Dashboard): string {
-  if (overdue_follow_ups === 0 && late_deals === 0) return 'No overdue follow-ups and no late deals.'
+  if (overdue_follow_ups === 0 && late_deals === 0)
+    return 'No overdue follow-ups and no late deals.'
   const followUps = countAndVerb(overdue_follow_ups, 'follow-up')
   const text = `${followUps} overdue and ${countAndVerb(late_deals, 'deal')} late.`
   return text[0].toUpperCase() + text.slice(1)
@@ -75,7 +79,9 @@ function Figures({ data }: { data: Dashboard }) {
             title="Sales funnel"
             className="col-span-2"
             action={
-              <Note>Value reaching each stage: open deals, and those closed in the last 12 months</Note>
+              <Note>
+                Value reaching each stage: open deals, and those closed in the last 12 months
+              </Note>
             }
           >
             <Funnel stages={data.funnel} dealsWon={dealsWon} />

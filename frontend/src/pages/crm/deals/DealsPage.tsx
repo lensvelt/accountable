@@ -26,7 +26,12 @@ const COLUMNS: Column<Deal>[] = [
       </Link>
     ),
   },
-  { id: 'organization', heading: 'Organization', width: '18%', value: (row) => row.organization_name },
+  {
+    id: 'organization',
+    heading: 'Organization',
+    width: '18%',
+    value: (row) => row.organization_name,
+  },
   { id: 'contact', heading: 'Main contact', width: '14%', value: (row) => row.main_contact_name },
   {
     id: 'stage',

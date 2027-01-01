@@ -28,16 +28,28 @@ type Values = {
   closeDateByHand: boolean
 }
 
-function startingValues(deal: Deal | undefined, start: DealFormProps['start'] = {}): Values {
-  const stage = deal?.stage ?? start.stage ?? 'New'
+const valuesOf = (deal: Deal): Values => ({
+  name: deal.name,
+  organization_id: deal.organization_id,
+  main_contact_id: deal.main_contact_id,
+  value: String(deal.value),
+  stage: deal.stage,
+  probability: String(deal.probability),
+  close_date: deal.close_date ?? '',
+  probabilityByHand: false,
+  closeDateByHand: false,
+})
+
+function newValues(start: DealFormProps['start'] = {}): Values {
+  const { stage = 'New', organization_id = null, main_contact_id = null } = start
   return {
-    name: deal?.name ?? '',
-    organization_id: deal?.organization_id ?? start.organization_id ?? null,
-    main_contact_id: deal?.main_contact_id ?? start.main_contact_id ?? null,
-    value: deal ? String(deal.value) : '',
+    name: '',
+    organization_id,
+    main_contact_id,
+    value: '',
     stage,
-    probability: String(deal?.probability ?? USUAL_PROBABILITY[stage]),
-    close_date: deal ? (deal.close_date ?? '') : isClosed(stage) ? today() : '',
+    probability: String(USUAL_PROBABILITY[stage]),
+    close_date: isClosed(stage) ? today() : '',
     probabilityByHand: false,
     closeDateByHand: false,
   }
@@ -75,7 +87,7 @@ const DATE_LABEL: Partial<Record<Stage, string>> = { Won: 'Date won', Lost: 'Dat
 export function DealForm({ deal, start, onClose }: DealFormProps) {
   const { mutateAsync } = useSaveDeal(deal?.id)
   // Kept as it was when the form opened, so only what is changed here gets sent.
-  const [initial] = useState(() => startingValues(deal, start))
+  const [initial] = useState(() => (deal ? valuesOf(deal) : newValues(start)))
   return (
     <FormDialog
       title={deal ? 'Edit deal' : 'Add deal'}

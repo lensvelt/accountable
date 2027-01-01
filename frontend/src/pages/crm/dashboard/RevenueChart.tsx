@@ -26,7 +26,10 @@ export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
   const y = (revenue: number) => BASE - (revenue / top) * (BASE - EDGE.top)
 
   const average = months.slice(0, last).reduce((sum, { revenue }) => sum + revenue, 0) / last
-  const peak = months.reduce((best, { revenue }, i) => (revenue > months[best].revenue ? i : best), 0)
+  const peak = months.reduce(
+    (best, { revenue }, i) => (revenue > months[best].revenue ? i : best),
+    0,
+  )
   const hot = picked?.index ?? null
 
   const pick = (index: number) => onPick({ index: clamp(index, 0, last), chart: 'revenue' })
@@ -109,7 +112,13 @@ export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
               tickLine={false}
               axisLine={false}
               tick={({ y, payload }) => (
-                <text x={38} y={Number(y) + 4} textAnchor="end" fontSize={12} className="fill-muted">
+                <text
+                  x={38}
+                  y={Number(y) + 4}
+                  textAnchor="end"
+                  fontSize={12}
+                  className="fill-muted"
+                >
                   {shortMoney(payload.value)}
                 </text>
               )}

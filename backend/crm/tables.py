@@ -51,8 +51,8 @@ def _one_of(column: str, options, name: str) -> CheckConstraint:
     return CheckConstraint(Column(column, String).in_(options), name=name)
 
 
-# IDs are never used twice, so an old link can't open a different record.
-_NEVER_REUSE_IDS = {"sqlite_autoincrement": True}
+# Each table uses `sqlite_autoincrement`, which never reuses an ID, so an old link can't open a
+# different record.
 
 organizations = Table(
     "organizations",
@@ -63,7 +63,7 @@ organizations = Table(
     Column("industry", String(200)),
     Column("notes", Text),
     *_times(),
-    **_NEVER_REUSE_IDS,
+    sqlite_autoincrement=True,
 )
 
 contacts = Table(
@@ -78,7 +78,7 @@ contacts = Table(
     Column("status", String, nullable=False),
     *_times(),
     _one_of("status", STATUSES, "valid_status"),
-    **_NEVER_REUSE_IDS,
+    sqlite_autoincrement=True,
 )
 
 deals = Table(
@@ -99,7 +99,7 @@ deals = Table(
     _one_of("lost_from_stage", STAGES, "valid_lost_from_stage"),
     CheckConstraint(f"value BETWEEN 0 AND {MAX_VALUE}", name="valid_value"),
     CheckConstraint("probability BETWEEN 0 AND 100", name="valid_probability"),
-    **_NEVER_REUSE_IDS,
+    sqlite_autoincrement=True,
 )
 
 activities = Table(
@@ -120,5 +120,5 @@ activities = Table(
     _one_of("from_stage", STAGES, "valid_from_stage"),
     _one_of("to_stage", STAGES, "valid_to_stage"),
     CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)", name="one_owner"),
-    **_NEVER_REUSE_IDS,
+    sqlite_autoincrement=True,
 )

@@ -1,6 +1,6 @@
 """Activities: notes, calls and emails, and their follow-ups."""
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import Connection
@@ -22,11 +22,11 @@ from backend.fields import (
 
 router = APIRouter(prefix="/api/activities")
 
-Description = required_text(5000, "Describe what happened.")
+Description = Annotated[str | None, required_text(5000, "Describe what happened.")]
 
 
 class ActivityChanges(Form):
-    type: choice(ACTIVITY_TYPES, "Choose Note, Call or Email.") = "Note"
+    type: Annotated[str, choice(ACTIVITY_TYPES, "Choose Note, Call or Email.")] = "Note"
     description: Description = None
     happened_at: Moment = None
     follow_up_date: OptionalDate = None
@@ -35,8 +35,8 @@ class ActivityChanges(Form):
 
 class NewActivity(ActivityChanges):
     description: Description
-    contact_id: record_id("Choose a contact from the list.") = None
-    deal_id: record_id("Choose a deal from the list.") = None
+    contact_id: Annotated[int | None, record_id("Choose a contact from the list.")] = None
+    deal_id: Annotated[int | None, record_id("Choose a deal from the list.")] = None
 
 
 def activity_impact(connection: Connection, owner) -> dict[str, int]:
@@ -65,7 +65,9 @@ def _view(connection, activity_id: int):
 def _require_editable(connection, activity_id: int):
     activity = records.require(connection, activities, activity_id)
     if activity["type"] == STAGE_CHANGE:
-        raise HTTPException(422, "Stage changes are part of the deal's history and can't be changed.")
+        raise HTTPException(
+            422, "Stage changes are part of the deal's history and can't be changed."
+        )
     return activity
 
 
@@ -80,7 +82,7 @@ def add_activity(body: NewActivity, db: Db) -> dict[str, Any]:
     with db.write() as connection:
         if body.contact_id is not None:
             records.require(connection, contacts, body.contact_id)
-        else:
+        elif body.deal_id is not None:
             records.require(connection, deals, body.deal_id)
         return _view(connection, records.add(connection, activities, values))
 

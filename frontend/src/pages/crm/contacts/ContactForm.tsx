@@ -14,18 +14,38 @@ type ContactFormProps = {
   onClose: () => void
 }
 
+type Values = {
+  name: string
+  job_title: string
+  organization_id: number | null
+  email: string
+  phone: string
+  status: Status
+}
+
+const valuesOf = (contact: Contact): Values => ({
+  name: contact.name,
+  job_title: contact.job_title ?? '',
+  organization_id: contact.organization_id,
+  email: contact.email ?? '',
+  phone: contact.phone ?? '',
+  status: contact.status,
+})
+
+const newValues = ({ organization_id = null }: ContactFormProps['start'] = {}): Values => ({
+  name: '',
+  job_title: '',
+  organization_id,
+  email: '',
+  phone: '',
+  status: 'Lead',
+})
+
 export function ContactForm({ contact, start, onClose }: ContactFormProps) {
   const { mutateAsync } = useSaveContact(contact?.id)
   const organizations = useOrganizationOptions()
   // Kept as it was when the form opened, so only what is changed here gets sent.
-  const [initial] = useState({
-    name: contact?.name ?? '',
-    job_title: contact?.job_title ?? '',
-    organization_id: contact?.organization_id ?? start?.organization_id ?? null,
-    email: contact?.email ?? '',
-    phone: contact?.phone ?? '',
-    status: (contact?.status ?? 'Lead') as Status,
-  })
+  const [initial] = useState(() => (contact ? valuesOf(contact) : newValues(start)))
   return (
     <FormDialog
       title={contact ? 'Edit contact' : 'Add contact'}

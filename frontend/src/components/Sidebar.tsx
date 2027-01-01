@@ -23,9 +23,7 @@ export function Sidebar() {
                 end={to === '/'}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-card px-3 py-2.5 transition-colors focus-visible:outline-white ${
-                    isActive
-                      ? 'bg-sea font-semibold text-midnight'
-                      : 'font-medium hover:bg-mist/10'
+                    isActive ? 'bg-sea font-semibold text-midnight' : 'font-medium hover:bg-mist/10'
                   }`
                 }
               >

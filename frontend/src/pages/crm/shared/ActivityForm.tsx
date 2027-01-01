@@ -7,7 +7,7 @@ import { Choices } from '../../../components/Choices'
 import { TextArea, TextField, type FormState } from '../../../components/Field'
 import { Panel } from '../../../components/Panel'
 import { useToast } from '../../../components/Toast'
-import { fromLocalInput, toLocalInput } from '../../../lib/format'
+import { fromLocalInput, toLocalInput, today } from '../../../lib/format'
 
 export const TYPES: ActivityType[] = ['Note', 'Call', 'Email']
 
@@ -76,7 +76,9 @@ export function ActivityForm({ owner }: { owner: Owner }) {
             name="happened_at"
             label="When it happened"
             type="datetime-local"
-            max={now}
+            // Not the time now: Chrome forgets a half-typed date when the limit changes.
+            // The server refuses a time later today.
+            max={`${today()}T23:59`}
             className="w-60"
           />
           <TextField

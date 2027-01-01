@@ -1,6 +1,6 @@
 """Deals: the potential sales."""
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter
 from sqlalchemy import Connection, select
@@ -35,23 +35,28 @@ from backend.fields import (
 
 router = APIRouter(prefix="/api/deals")
 
-Name = required_text(200, "Enter the deal's name.")
-Value = whole_number(0, MAX_VALUE, f"Enter whole dollars, from 0 to {MAX_VALUE:,}.")
+Name = Annotated[str | None, required_text(200, "Enter the deal's name.")]
+Value = Annotated[
+    int | None, whole_number(0, MAX_VALUE, f"Enter whole dollars, from 0 to {MAX_VALUE:,}.")
+]
+OrganizationId = Annotated[int | None, record_id("Choose an organization from the list.")]
 
 
 class DealChanges(Form):
     name: Name = None
-    organization_id: record_id("Choose an organization from the list.") = None
-    main_contact_id: record_id("Choose a contact from the list.") = None
+    organization_id: OrganizationId = None
+    main_contact_id: Annotated[int | None, record_id("Choose a contact from the list.")] = None
     stage: Stage = "New"
     value: Value = None
-    probability: whole_number(0, 100, "Enter a whole number from 0 to 100.") = None
+    probability: Annotated[
+        int | None, whole_number(0, 100, "Enter a whole number from 0 to 100.")
+    ] = None
     close_date: OptionalDate = None
 
 
 class NewDeal(DealChanges):
     name: Name
-    organization_id: record_id("Choose an organization from the list.")
+    organization_id: OrganizationId
     value: Value
 
 

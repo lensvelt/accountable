@@ -57,7 +57,9 @@ export function useMoves(onProblem: (message: string) => void) {
         confirmed.current = await request<Pipeline>('POST', `/deals/${id}/move`, body)
       } catch (error) {
         failed = true
-        onProblem(`The move wasn't saved, so the card is back where it was. ${(error as Error).message}`)
+        onProblem(
+          `The move wasn't saved, so the card is back where it was. ${(error as Error).message}`,
+        )
       }
       waiting.current.shift()
       if (failed) recount()

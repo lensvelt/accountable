@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-table'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import { ArrowDown, ArrowUp, Pencil, Search, Trash2 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { plural } from '../lib/format'
 import { Button, IconButton } from './Button'
@@ -71,9 +71,11 @@ function useSearch() {
   // which can return to an address that came from typing here.
   const wentBack = useNavigationType() === 'POP'
   const fromTable = location.state?.fromTable === true && !wentBack
-  useEffect(() => {
+  const [seenKey, setSeenKey] = useState(location.key)
+  if (seenKey !== location.key) {
+    setSeenKey(location.key)
     if (!fromTable) setSearch(new URLSearchParams(location.search).get('q') ?? '')
-  }, [fromTable, location.key, location.search])
+  }
 
   const change = (changes: Record<string, string | null>) => {
     if (changes.q !== undefined) setSearch(changes.q ?? '')
@@ -91,6 +93,33 @@ function useSearch() {
   return { params, search, change }
 }
 
+/** The rows to draw, and the height of those left out above and below them. */
+function useDrawnRows<Found>(found: Found[]) {
+  const body = useRef<HTMLTableSectionElement>(null)
+  const [top, setTop] = useState(0)
+  const isEmpty = found.length === 0
+  useLayoutEffect(() => {
+    if (body.current) setTop(body.current.getBoundingClientRect().top + window.scrollY)
+  }, [isEmpty])
+  const drawAll = found.length <= DRAW_ALL_UP_TO
+  const virtualizer = useWindowVirtualizer({
+    count: found.length,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 12,
+    scrollMargin: top,
+    enabled: !drawAll,
+  })
+  const inView = virtualizer.getVirtualItems()
+  const drawn = drawAll ? found : inView.map((item) => found[item.index])
+  const before = drawAll || !inView.length ? 0 : inView[0].start - top
+  // Full height even before any row is drawn, so Back can return to the same place.
+  const below = inView.length
+    ? virtualizer.getTotalSize() - inView.at(-1)!.end + top
+    : virtualizer.getTotalSize()
+  const after = drawAll ? 0 : below
+  return { body, drawn, drawAll, before, after }
+}
+
 export function DataTable<Row extends { id: number; name: string }>(props: DataTableProps<Row>) {
   const { noun, columns, rows, firstSortedBy, add, onEdit, onDelete, filter } = props
   const { params, search, change } = useSearch()
@@ -103,17 +132,15 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
   const data = useMemo(() => (matches ? rows.filter(matches) : rows), [rows, matches])
   const definitions = useMemo(
     () =>
-      columns.map(
-        (column): ColumnDef<typeof features, Row> => ({
-          id: column.id,
-          accessorFn: (row) => column.value(row) ?? undefined,
-          sortUndefined: 'last',
-          sortFn: (a, b) =>
-            column.sortBy
-              ? column.sortBy(a.original) - column.sortBy(b.original)
-              : compare(column.value(a.original)!, column.value(b.original)!),
-        }),
-      ),
+      columns.map((column): ColumnDef<typeof features, Row> => ({
+        id: column.id,
+        accessorFn: (row) => column.value(row) ?? undefined,
+        sortUndefined: 'last',
+        sortFn: (a, b) =>
+          column.sortBy
+            ? column.sortBy(a.original) - column.sortBy(b.original)
+            : compare(column.value(a.original)!, column.value(b.original)!),
+      })),
     [columns],
   )
   const table = useTable({
@@ -133,25 +160,7 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
   })
   const found = table.getRowModel().rows
 
-  const body = useRef<HTMLTableSectionElement>(null)
-  const [top, setTop] = useState(0)
-  useLayoutEffect(() => {
-    if (body.current) setTop(body.current.getBoundingClientRect().top + window.scrollY)
-  }, [found.length === 0])
-  const drawAll = found.length <= DRAW_ALL_UP_TO
-  const virtualizer = useWindowVirtualizer({
-    count: found.length,
-    estimateSize: () => ROW_HEIGHT,
-    overscan: 12,
-    scrollMargin: top,
-    enabled: !drawAll,
-  })
-  const inView = virtualizer.getVirtualItems()
-  const drawn = drawAll ? found : inView.map((item) => found[item.index])
-  const before = drawAll || !inView.length ? 0 : inView[0].start - top
-  // Full height even before any row is drawn, so Back can return to the same place.
-  const below = inView.length ? virtualizer.getTotalSize() - inView.at(-1)!.end + top : virtualizer.getTotalSize()
-  const after = drawAll ? 0 : below
+  const { body, drawn, drawAll, before, after } = useDrawnRows(found)
 
   const sort = (id: string) => {
     const reverse = id === sortedBy && !descending
@@ -201,31 +210,22 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
             }
           />
         ) : (
-          <table className="w-full table-fixed border-separate border-spacing-0" aria-rowcount={found.length + 1}>
+          <table
+            className="w-full table-fixed border-separate border-spacing-0"
+            aria-rowcount={found.length + 1}
+          >
             <thead className="sticky top-0 z-10">
               <tr>
-                {columns.map((column) => {
-                  const active = column.id === sortedBy
-                  const Arrow = descending ? ArrowDown : ArrowUp
-                  return (
-                    <th
-                      key={column.id}
-                      scope="col"
-                      style={{ width: column.width }}
-                      aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}
-                      className="h-12 bg-white px-3 text-sm font-semibold shadow-[0_1px_0_var(--color-gray-pale)] first:rounded-tl-panel first:pl-5.5"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => sort(column.id)}
-                        className={`flex w-full items-center gap-1 rounded hover:text-midnight ${active ? '' : 'text-muted'} ${isNumber(rows, column) ? 'flex-row-reverse' : ''}`}
-                      >
-                        {column.heading}
-                        {active && <Arrow size={14} aria-hidden className="shrink-0" />}
-                      </button>
-                    </th>
-                  )
-                })}
+                {columns.map((column) => (
+                  <Heading
+                    key={column.id}
+                    column={column}
+                    numeric={isNumber(rows, column)}
+                    active={column.id === sortedBy}
+                    descending={descending}
+                    onSort={() => sort(column.id)}
+                  />
+                ))}
                 <th
                   scope="col"
                   className="w-22 rounded-tr-panel bg-white shadow-[0_1px_0_var(--color-gray-pale)]"
@@ -279,6 +279,35 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
         <div className="h-2" />
       </div>
     </>
+  )
+}
+
+type HeadingProps<Row> = {
+  column: Column<Row>
+  numeric: boolean
+  active: boolean
+  descending: boolean
+  onSort: () => void
+}
+
+function Heading<Row>({ column, numeric, active, descending, onSort }: HeadingProps<Row>) {
+  const Arrow = descending ? ArrowDown : ArrowUp
+  return (
+    <th
+      scope="col"
+      style={{ width: column.width }}
+      aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}
+      className="h-12 bg-white px-3 text-sm font-semibold shadow-[0_1px_0_var(--color-gray-pale)] first:rounded-tl-panel first:pl-5.5"
+    >
+      <button
+        type="button"
+        onClick={onSort}
+        className={`flex w-full items-center gap-1 rounded hover:text-midnight ${active ? '' : 'text-muted'} ${numeric ? 'flex-row-reverse' : ''}`}
+      >
+        {column.heading}
+        {active && <Arrow size={14} aria-hidden className="shrink-0" />}
+      </button>
+    </th>
   )
 }
 

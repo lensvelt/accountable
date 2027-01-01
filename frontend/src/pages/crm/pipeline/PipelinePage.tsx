@@ -27,7 +27,9 @@ export function PipelinePage() {
           {open && (
             <>
               <b className="num font-semibold text-midnight">{money(open.value)}</b> open,{' '}
-              <b className="num font-semibold text-midnight">{moneyFromCents(open.expected_cents)}</b>{' '}
+              <b className="num font-semibold text-midnight">
+                {moneyFromCents(open.expected_cents)}
+              </b>{' '}
               expected revenue
             </>
           )}

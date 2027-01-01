@@ -9,7 +9,7 @@ import {
   type DragStartEvent,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Pipeline, Stage } from '../../../api/types'
 import type { Move } from '../../../lib/pipeline'
 import { STAGES } from '../../../lib/stages'
@@ -75,12 +75,14 @@ export function Board({ pipeline, onMove, onAdd, onHold }: BoardProps) {
   const room = (stage: Stage) =>
     deals(stage).length - (now.current.held?.from.stage === stage ? 1 : 0)
 
-  const aim = (next: Target | null) => {
+  // This and `aimAtPointer` read only refs, so they never change. That keeps the listeners below
+  // in place for as long as a card is held.
+  const aim = useCallback((next: Target | null) => {
     const last = now.current.target
     if (last?.stage === next?.stage && last?.place === next?.place) return
     now.current.target = next
     setTarget(next)
-  }
+  }, [])
 
   const say = ({ stage, place }: Target, name?: string) =>
     setMessage(`${name ? `${name}: ` : ''}${stage}, place ${place + 1} of ${room(stage) + 1}.`)
@@ -117,7 +119,7 @@ export function Board({ pipeline, onMove, onAdd, onHold }: BoardProps) {
     }),
   )
 
-  const aimAtPointer = () => {
+  const aimAtPointer = useCallback(() => {
     const { held } = now.current
     if (!held || held.byKeyboard) return
     const { x, y } = pointer.current
@@ -128,7 +130,7 @@ export function Board({ pipeline, onMove, onAdd, onHold }: BoardProps) {
     })
     const stage = list?.dataset.stage as Stage | undefined
     aim(stage ? { stage, place: placeUnderPointer(stage, y, held) } : null)
-  }
+  }, [aim])
 
   // While a card is held, follow the pointer and any scrolling beneath it. Letting go of a card
   // also counts as a click on it, which must not open the deal.
@@ -157,7 +159,7 @@ export function Board({ pipeline, onMove, onAdd, onHold }: BoardProps) {
       window.removeEventListener('scroll', aimAtPointer, true)
       setTimeout(() => window.removeEventListener('click', ignore, true))
     }
-  }, [held])
+  }, [held, aimAtPointer])
 
   const pickUp = ({ active, activatorEvent }: DragStartEvent) => {
     const id = Number(active.id)

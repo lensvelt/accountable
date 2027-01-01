@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from datetime import date
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter
 from sqlalchemy import Connection, bindparam, func, select
@@ -23,7 +23,7 @@ from backend.fields import FieldErrors, Form, choice, whole_number
 
 router = APIRouter(prefix="/api")
 
-Stage = choice(STAGES, "Choose a stage from the list.")
+Stage = Annotated[str, choice(STAGES, "Choose a stage from the list.")]
 
 
 def is_late(stage: str, close_date: date | None, today: date) -> bool:
@@ -39,7 +39,7 @@ def apply_deal_rules(
     for, so a close date or probability in it was chosen by the salesperson. Returns the values
     to save, and the timeline entry to add if the stage changed.
     """
-    stage = changes["stage"] if "stage" in changes else current["stage"]
+    stage = changes["stage"] if current is None or "stage" in changes else current["stage"]
     moved = current is not None and stage != current["stage"]
     arriving = current is None or moved
     values = dict(changes)
@@ -136,7 +136,7 @@ def pipeline_view(connection: Connection) -> dict[str, Any]:
 
 class Move(Form):
     stage: Stage
-    place: whole_number(0, 1_000_000_000, "Choose a place in the column.")
+    place: Annotated[int, whole_number(0, 1_000_000_000, "Choose a place in the column.")]
 
 
 @router.get("/pipeline")

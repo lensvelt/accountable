@@ -68,9 +68,7 @@ def test_totals(api):
     api.deal(value=5_000, stage="Won")
     api.deal(value=7_000, stage="Lost")
     board = api.get("/pipeline")
-    figures = {
-        c["stage"]: (c["count"], c["value"], c["expected_cents"]) for c in board["columns"]
-    }
+    figures = {c["stage"]: (c["count"], c["value"], c["expected_cents"]) for c in board["columns"]}
     assert figures == {
         "New": (1, 101, 3_333),
         "Qualified": (0, 0, 0),

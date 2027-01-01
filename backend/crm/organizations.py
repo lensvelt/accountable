@@ -1,6 +1,6 @@
 """Organizations: the companies we do business with."""
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter
 from sqlalchemy import func, select
@@ -14,14 +14,14 @@ from backend.fields import Form, Website, optional_text, required_text
 
 router = APIRouter(prefix="/api/organizations")
 
-Name = required_text(200, "Enter the organization's name.")
+Name = Annotated[str | None, required_text(200, "Enter the organization's name.")]
 
 
 class OrganizationChanges(Form):
     name: Name = None
     website: Website = None
-    industry: optional_text(200) = None
-    notes: optional_text(5000) = None
+    industry: Annotated[str | None, optional_text(200)] = None
+    notes: Annotated[str | None, optional_text(5000)] = None
 
 
 class NewOrganization(OrganizationChanges):

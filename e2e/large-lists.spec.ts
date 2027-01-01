@@ -38,7 +38,9 @@ test('Back returns to the same place in a list too long to draw at once', async 
   await page.evaluate(() => window.scrollTo(0, 6000))
   // Whichever row is now in the middle of the window.
   const inMiddle = () =>
-    page.evaluate(() => document.elementFromPoint(500, 450)?.closest('tr')?.querySelector('a')?.text)
+    page.evaluate(
+      () => document.elementFromPoint(500, 450)?.closest('tr')?.querySelector('a')?.text,
+    )
   await expect.poll(inMiddle).toMatch(/^Extra person/)
   const name = (await inMiddle())!
   const row = page.getByRole('link', { name, exact: true })

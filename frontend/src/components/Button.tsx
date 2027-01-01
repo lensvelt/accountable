@@ -16,7 +16,10 @@ export function Button({ look = 'primary', className = '', ...rest }: ButtonProp
   return <button type="button" className={`${buttonClass(look)} ${className}`} {...rest} />
 }
 
-type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { label: string; children: ReactNode }
+type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string
+  children: ReactNode
+}
 
 /** An icon that says what it does to screen readers and on hover. */
 export function IconButton({ label, children, ...rest }: IconButtonProps) {

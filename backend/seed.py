@@ -331,10 +331,8 @@ def fill(connection: Connection) -> None:
 
 
 def _insert(connection: Connection, table, created_at: datetime, **values) -> int:
-    result = connection.execute(
-        table.insert().values(**values, created_at=created_at, updated_at=created_at)
-    )
-    return result.inserted_primary_key[0]
+    new = table.insert().values(**values, created_at=created_at, updated_at=created_at)
+    return connection.execute(new.returning(table.c.id)).scalar_one()
 
 
 def _add_organizations(connection, calendar) -> dict[str, int]:
@@ -482,7 +480,9 @@ def _add_activities(connection, calendar, people, histories) -> None:
         stages = history["stages"]
         ends = [day for _, day in stages[1:]] + [calendar.today]
         for (stage, start), end in zip(stages, ends, strict=True):
-            visits.append((stage == stages[-1][0], random.random(), history["id"], stage, start, end))
+            visits.append(
+                (stage == stages[-1][0], random.random(), history["id"], stage, start, end)
+            )
     visits.sort(key=lambda visit: (not visit[0], visit[1]))
 
     about_contacts = [*_lines(CONTACT_NOTES) * 2]

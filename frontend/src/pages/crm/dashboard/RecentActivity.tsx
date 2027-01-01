@@ -28,7 +28,9 @@ export const RecentActivity = memo(function RecentActivity(props: RecentActivity
                   <EntryOwner entry={entry} />
                 </p>
               </div>
-              <span className="num text-xs text-muted">{formatRecent(entry.happened_at, today)}</span>
+              <span className="num text-xs text-muted">
+                {formatRecent(entry.happened_at, today)}
+              </span>
             </li>
           ))}
         </ul>

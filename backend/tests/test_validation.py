@@ -16,9 +16,7 @@ def deal_base(api):
     return {"name": "Refit", "value": 1, "organization_id": api.organization()["id"]}
 
 
-@pytest.mark.parametrize(
-    ("field", "limit"), [("name", 200), ("industry", 200), ("notes", 5000)]
-)
+@pytest.mark.parametrize(("field", "limit"), [("name", 200), ("industry", 200), ("notes", 5000)])
 def test_organization_text_limits(api, field, limit):
     assert api.organization(**{**ORGANIZATION, field: "a" * limit})[field] == "a" * limit
     errors = api.errors("POST", "/organizations", **{**ORGANIZATION, field: "a" * (limit + 1)})

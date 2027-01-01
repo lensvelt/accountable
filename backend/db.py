@@ -1,6 +1,6 @@
 """The database connection. Each business area adds its own tables to `metadata`."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -58,7 +58,7 @@ class Database:
         return self.engine.connect()
 
     @contextmanager
-    def write(self) -> Iterator[Connection]:
+    def write(self) -> Generator[Connection]:
         """Saves everything done inside it, or nothing. One change runs at a time.
 
         It has saved by the time the block ends, so a reply sent after it is always true.
@@ -72,10 +72,11 @@ def create_if_new(url: str, fill: Callable[[Connection], None]) -> bool:
 
     It is built under another name, so an interrupted start can't leave half a database.
     """
-    if make_url(url).get_backend_name() != "sqlite":
+    address = make_url(url)
+    if address.get_backend_name() != "sqlite" or address.database is None:
         # Carrying on would fill a local file named after the hosted database.
         raise ValueError("Accountable keeps its data in a SQLite file. Use a sqlite:/// address.")
-    path = Path(make_url(url).database)
+    path = Path(address.database)
     if path.exists():
         return False
     path.parent.mkdir(parents=True, exist_ok=True)

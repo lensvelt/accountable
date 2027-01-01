@@ -49,7 +49,9 @@ function installScreens() {
   const marker = join(root, 'node_modules', '.accountable-installed')
   if (existsSync(marker) && readFileSync(marker, 'utf8') === fingerprint) return
 
-  console.log("Installing the screens' libraries. This needs the internet and can take a few minutes.")
+  console.log(
+    "Installing the screens' libraries. This needs the internet and can take a few minutes.",
+  )
   const args = ['ci', '--no-audit', '--no-fund']
   // npm tells its scripts where it is. Running that file avoids Windows needing a shell.
   const npm = process.env.npm_execpath

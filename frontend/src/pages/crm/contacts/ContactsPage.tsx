@@ -26,7 +26,12 @@ const COLUMNS: Column<Contact>[] = [
       </Link>
     ),
   },
-  { id: 'organization', heading: 'Organization', width: '17%', value: (row) => row.organization_name },
+  {
+    id: 'organization',
+    heading: 'Organization',
+    width: '17%',
+    value: (row) => row.organization_name,
+  },
   { id: 'job_title', heading: 'Job title', width: '17%', value: (row) => row.job_title },
   { id: 'email', heading: 'Email', width: '24%', value: (row) => row.email },
   { id: 'phone', heading: 'Phone', width: '15%', value: (row) => row.phone },

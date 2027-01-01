@@ -124,10 +124,7 @@ function FollowUp({ entry, date }: { entry: Entry; date: string }) {
   const overdue = !entry.done && date < today()
 
   const toggle = () =>
-    edit.mutate(
-      { id: entry.id, done: !entry.done },
-      { onError: (error) => toast(error.message) },
-    )
+    edit.mutate({ id: entry.id, done: !entry.done }, { onError: (error) => toast(error.message) })
 
   return (
     <div className="mt-1.5 flex items-center gap-2 text-sm">

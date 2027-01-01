@@ -109,16 +109,20 @@ test('drag into an empty column, and below the last card', async ({ page }) => {
   await page.reload()
   await expect(page.getByText('No deals in Qualified')).toBeVisible()
   let save = saved(page)
-  await drag(page, card(page, 'Payroll changeover'), page.locator('[data-stage=Qualified]'), 'bottom')
+  await drag(
+    page,
+    card(page, 'Payroll changeover'),
+    page.locator('[data-stage=Qualified]'),
+    'bottom',
+  )
   await save
   save = saved(page)
   await drag(page, card(page, 'Cold chain'), page.locator('[data-stage=Qualified]'), 'bottom')
   await save
   await page.reload()
-  await expect.poll(() => names(page, 'Qualified')).toEqual([
-    'Payroll changeover',
-    'Cold chain monitoring',
-  ])
+  await expect
+    .poll(() => names(page, 'Qualified'))
+    .toEqual(['Payroll changeover', 'Cold chain monitoring'])
 })
 
 test('a click opens the deal, and a drag does not', async ({ page }) => {

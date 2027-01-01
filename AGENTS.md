@@ -16,6 +16,11 @@ Read only the current change's folder, the one named after the current git branc
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks
 
-Run `npm test` from the project root before calling any work finished. It runs all the unit tests (server and screens), a check of the types, and the end-to-end tests in a browser, and it fails if any of them fail. It takes about four minutes, needs Google Chrome, and uses its own ports and databases, so the app can stay open. Fix whatever fails; don't skip a test or run it again hoping it passes.
+Run `npm run check` from the project root before calling any work finished. It checks the formatting, the code's quality, the types and for secrets, then runs `npm test`: the unit tests (server and screens), which must cover at least 80% of the lines in each, and the end-to-end tests in a browser. It fails if any of them fail. It takes about five minutes, needs Google Chrome, and uses its own ports and databases, so the app can stay open.
+
+- `npm run check:quick` leaves out the end-to-end tests. Use it while you work.
+- `npm run format` fixes the formatting.
+
+Fix whatever fails. Don't weaken or switch off a rule, skip a test, or run it again hoping it passes. If a rule doesn't suit the project, ask first.

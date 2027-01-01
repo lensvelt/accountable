@@ -34,5 +34,14 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test-setup.ts',
+    // Only to stop a test that hangs. Every core is busy, so a sound one can take a few seconds.
+    testTimeout: 15_000,
+    coverage: {
+      // Every file of the screens counts, including those no test loads.
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/test-utils.tsx'],
+      reporter: ['text'],
+      thresholds: { lines: 80 },
+    },
   },
 })

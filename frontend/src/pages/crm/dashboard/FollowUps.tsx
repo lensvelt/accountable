@@ -34,21 +34,23 @@ export const FollowUps = memo(function FollowUps({ entries, today }: FollowUpsPr
   const edit = useEditActivity()
   const toast = useToast()
 
-  const markDone = ({ id, description }: Entry) => async (event: MouseEvent<HTMLButtonElement>) => {
-    const button = event.currentTarget
-    const item = button.closest('li')
-    const neighbour = item?.nextElementSibling ?? item?.previousElementSibling
-    try {
-      // Waited for one by one, so each is reported even when several are marked quickly.
-      await edit.mutateAsync({ id, done: true })
-    } catch (error) {
-      toast(`“${description}” wasn't marked done. ${(error as Error).message}`)
-      return
+  const markDone =
+    ({ id, description }: Entry) =>
+    async (event: MouseEvent<HTMLButtonElement>) => {
+      const button = event.currentTarget
+      const item = button.closest('li')
+      const neighbour = item?.nextElementSibling ?? item?.previousElementSibling
+      try {
+        // Waited for one by one, so each is reported even when several are marked quickly.
+        await edit.mutateAsync({ id, done: true })
+      } catch (error) {
+        toast(`“${description}” wasn't marked done. ${(error as Error).message}`)
+        return
+      }
+      toast('Follow-up done')
+      // Its row is about to go, so the keyboard carries on from the next one.
+      if (document.activeElement === button) neighbour?.querySelector('button')?.focus()
     }
-    toast('Follow-up done')
-    // Its row is about to go, so the keyboard carries on from the next one.
-    if (document.activeElement === button) neighbour?.querySelector('button')?.focus()
-  }
 
   return (
     <Panel
@@ -83,7 +85,9 @@ export const FollowUps = memo(function FollowUps({ entries, today }: FollowUpsPr
                 <p className="line-clamp-3 font-[550] wrap-anywhere">{entry.description}</p>
                 {due < today ? (
                   <span className="num flex h-max text-[13px]">
-                    <Label tone="raspberry" size="text-[13px]">{formatDue(due, today)}</Label>
+                    <Label tone="raspberry" size="text-[13px]">
+                      {formatDue(due, today)}
+                    </Label>
                   </span>
                 ) : (
                   <span className="num text-[13px] text-muted">{formatDue(due, today)}</span>

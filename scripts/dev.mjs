@@ -25,7 +25,9 @@ function canListen(port) {
   return new Promise((resolve) => {
     const server = createServer()
     server.once('error', () => resolve(false))
-    server.listen({ port, host: '127.0.0.1', exclusive: true }, () => server.close(() => resolve(true)))
+    server.listen({ port, host: '127.0.0.1', exclusive: true }, () =>
+      server.close(() => resolve(true)),
+    )
   })
 }
 
@@ -50,7 +52,10 @@ async function checkPorts() {
 async function untilReady(isStopped) {
   const deadline = Date.now() + START_LIMIT_MS
   while (!isStopped() && Date.now() < deadline) {
-    const ready = await Promise.all([answers(API_PORT, '127.0.0.1'), answers(WEB_PORT, '127.0.0.1')])
+    const ready = await Promise.all([
+      answers(API_PORT, '127.0.0.1'),
+      answers(WEB_PORT, '127.0.0.1'),
+    ])
     if (ready.every(Boolean)) return true
     await wait(200)
   }
@@ -77,12 +82,14 @@ const { commands, result } = concurrently(
   ],
   { killOthersOn: ['success', 'failure'], prefixColors: ['cyan', 'green'] },
 )
-const finished = result.then(
-  () => {},
-  () => {},
-).then(() => {
-  stopped = true
-})
+const finished = result
+  .then(
+    () => {},
+    () => {},
+  )
+  .then(() => {
+    stopped = true
+  })
 
 if (await untilReady(() => stopped || stopping)) {
   console.log(`\nAccountable is ready: http://localhost:${WEB_PORT}\nPress Ctrl+C to stop it.\n`)

@@ -25,16 +25,14 @@ def exists(connection: Connection, table: Table, record_id: int) -> bool:
 
 def add(connection: Connection, table: Table, values: dict[str, Any]) -> int:
     now = clock.now()
-    result = connection.execute(table.insert().values(**values, created_at=now, updated_at=now))
-    return result.inserted_primary_key[0]
+    new = table.insert().values(**values, created_at=now, updated_at=now)
+    return connection.execute(new.returning(table.c.id)).scalar_one()
 
 
 def change(connection: Connection, table: Table, record_id: int, values: dict[str, Any]) -> None:
     if values:
         connection.execute(
-            table.update()
-            .where(table.c.id == record_id)
-            .values(**values, updated_at=clock.now())
+            table.update().where(table.c.id == record_id).values(**values, updated_at=clock.now())
         )
 
 
@@ -44,7 +42,8 @@ def remove(connection: Connection, table: Table, record_id: int) -> None:
 
 
 def count(connection: Connection, table: Table, *conditions) -> int:
-    return connection.scalar(select(func.count()).select_from(table).where(*conditions))
+    query = select(func.count()).select_from(table).where(*conditions)
+    return connection.execute(query).scalar_one()
 
 
 def rows(connection: Connection, query) -> list[dict[str, Any]]:

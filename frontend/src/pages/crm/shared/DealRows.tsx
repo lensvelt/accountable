@@ -4,7 +4,10 @@ import { formatDate, money } from '../../../lib/format'
 import { textLink } from './Details'
 import { LateLabel, StageLabel } from './labels'
 
-type DealRowsProps = { deals: Deal[]; /** Names each deal's organization. */ showOrganization?: boolean }
+type DealRowsProps = {
+  deals: Deal[]
+  /** Names each deal's organization. */ showOrganization?: boolean
+}
 
 export function DealRows({ deals, showOrganization }: DealRowsProps) {
   return (

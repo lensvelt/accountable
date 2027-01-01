@@ -41,7 +41,8 @@ const month = inUtc({ month: 'short' })
 const time = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit' })
 
 /** Mar 14, 2026 */
-export const formatDate = (date: string | null) => (date ? fullDate.format(fromPlainDate(date)) : '')
+export const formatDate = (date: string | null) =>
+  date ? fullDate.format(fromPlainDate(date)) : ''
 
 /** March 2026 */
 export const formatLongMonth = (date: string) => longMonth.format(fromPlainDate(date))
@@ -71,7 +72,9 @@ const formatDay = (day: string, now: string) =>
 
 /** "3 days overdue", "Today", "Tomorrow" or "Mar 19" */
 export function formatDue(date: string, now = today()): string {
-  const days = Math.round((fromPlainDate(date).getTime() - fromPlainDate(now).getTime()) / 86_400_000)
+  const days = Math.round(
+    (fromPlainDate(date).getTime() - fromPlainDate(now).getTime()) / 86_400_000,
+  )
   if (days < 0) return `${plural(-days, 'day')} overdue`
   if (days === 0) return 'Today'
   if (days === 1) return 'Tomorrow'

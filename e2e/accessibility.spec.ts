@@ -71,11 +71,17 @@ test('searching with no result, and an open picker', async ({ page }) => {
 test('editing and deleting an activity', async ({ page }) => {
   await page.goto('/deals?q=Annual')
   await page.getByRole('link', { name: 'Annual support contract' }).click()
-  await page.getByRole('button', { name: /^Edit (note|call|email)/ }).first().click()
+  await page
+    .getByRole('button', { name: /^Edit (note|call|email)/ })
+    .first()
+    .click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await check(page)
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: /^Delete (note|call|email)/ }).first().click()
+  await page
+    .getByRole('button', { name: /^Delete (note|call|email)/ })
+    .first()
+    .click()
   await expect(page.getByRole('alertdialog')).toBeVisible()
   await check(page)
 })

@@ -45,8 +45,20 @@ export function ActivityDialog({ activity, onClose }: { activity: Entry; onClose
               onChange={(type) => form.set({ type })}
             />
           </div>
-          <TextArea form={form} name="description" label="What happened" className="col-span-2" required />
-          <TextField form={form} name="happened_at" label="When it happened" type="datetime-local" required />
+          <TextArea
+            form={form}
+            name="description"
+            label="What happened"
+            className="col-span-2"
+            required
+          />
+          <TextField
+            form={form}
+            name="happened_at"
+            label="When it happened"
+            type="datetime-local"
+            required
+          />
           <TextField form={form} name="follow_up_date" label="Follow up on" type="date" />
         </>
       )}

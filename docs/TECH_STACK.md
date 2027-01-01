@@ -12,10 +12,24 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
-- `npm test` runs all the tests and fails if any test fails
+- `npm test` runs all the tests and fails if any test fails, or if the unit tests cover less than 80% of the lines in the server or in the screens
+- `npm run check` runs all the checks below, then `npm test`
+- `npm run check:quick` is the same without the end-to-end tests
+- `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
+
+The code is checked with:
+
+1. Prettier and ESLint for the frontend, the end-to-end tests and the scripts, with the recommended TypeScript, React Hooks and accessibility rules
+2. ruff for the backend's formatting and code
+3. tsc for the frontend's types and ty for the backend's
+4. gitleaks for secrets, in the whole git history and in every file git doesn't ignore. `scripts/secrets.mjs` downloads it into `.cache/`
+
+No function may have a cyclomatic complexity over 15.
+
+The root `package.json` has TypeScript 6 as well as the frontend's own TypeScript 7, because typescript-eslint doesn't support 7 yet. It also lets the accessibility rules run with ESLint 10, which they work with but don't list yet.
 
 Testing will cover:
 

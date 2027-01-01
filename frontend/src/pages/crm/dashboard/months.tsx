@@ -18,7 +18,11 @@ export function MonthCard({ months, index, ...place }: MonthCardProps) {
   const before = months[index - 1]
   const soFar = index === months.length - 1 ? ', so far' : ''
   return (
-    <HoverCard {...place} title={`${formatMonth(month)} ${month.slice(0, 4)}${soFar}`} figure={money(revenue)}>
+    <HoverCard
+      {...place}
+      title={`${formatMonth(month)} ${month.slice(0, 4)}${soFar}`}
+      figure={money(revenue)}
+    >
       <span>{plural(deals, 'deal')} won</span>
       {before && <span>{comparison(revenue - before.revenue, formatMonth(before.month))}</span>}
     </HoverCard>

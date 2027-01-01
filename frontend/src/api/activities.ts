@@ -17,7 +17,9 @@ export const useTimeline = (kind: 'contacts' | 'deals', id: number) =>
   })
 
 export const useAddActivity = (owner: Owner) =>
-  useSave((fields: ActivityFields) => request<Entry>('POST', '/activities', { ...fields, ...owner }))
+  useSave((fields: ActivityFields) =>
+    request<Entry>('POST', '/activities', { ...fields, ...owner }),
+  )
 
 export const useEditActivity = () =>
   useSave(({ id, ...fields }: ActivityFields & { id: number }) =>

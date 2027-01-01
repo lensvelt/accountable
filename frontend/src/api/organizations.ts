@@ -3,7 +3,9 @@ import { request } from './client'
 import { useRemove, useSave } from './save'
 import type { Organization, OrganizationImpact, OrganizationPage } from './types'
 
-export type OrganizationFields = Partial<Pick<Organization, 'name' | 'website' | 'industry' | 'notes'>>
+export type OrganizationFields = Partial<
+  Pick<Organization, 'name' | 'website' | 'industry' | 'notes'>
+>
 
 export const useOrganizations = () =>
   useQuery({

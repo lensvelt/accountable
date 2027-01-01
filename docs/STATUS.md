@@ -13,9 +13,15 @@ The first start fills the app with sample data. After that, your changes are kep
 
 If it says a port is in use, Accountable is probably already open in another terminal.
 
-## Test it
+## Check it
 
-`npm test` runs every test and lists what passed and failed. It takes about four minutes and needs Google Chrome. It uses its own ports and databases, so the app can stay open and your data isn't touched.
+`npm run check` runs every check and every test, and lists what passed and failed. It takes about five minutes and needs Google Chrome. It uses its own ports and databases, so the app can stay open and your data isn't touched. The first run needs the internet, to download gitleaks.
+
+- `npm run check:quick` leaves out the browser tests.
+- `npm test` runs only the tests.
+- `npm run format` tidies the code's layout.
+
+If the libraries have changed, any of these installs them first. Close the app before that, because Windows won't replace files it has open.
 
 ## Reset it
 
@@ -27,12 +33,14 @@ If it says a port is in use, Accountable is probably already open in another ter
 - **Organizations, Contacts and Deals**: search, sort, add, edit and delete, and a page for each record. Contacts and deals also have a timeline of notes, calls, emails and stage changes.
 - **Pipeline**: a board where deals are dragged between stages by mouse or keyboard.
 - **Start, test and reset commands**, and sample data.
+- **One command for every check**: formatting, code quality, types, secrets, and tests covering at least 80% of the lines in the server and in the screens.
 - **Documents ready for future changes**: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 
 Not included, as agreed: everything under "Not included" in `docs/spec.md`, such as sign-in and hosting.
 
 ## Good to know
 
+- ESLint gives one warning, about TanStack Virtual in `Column.tsx`. It matters only to apps that use the React Compiler, which this one doesn't, and it doesn't fail the check.
 - The server answers only to this computer, and refuses requests from other websites.
 - Date boxes show dates in the computer's own format. Everywhere else they read like `Mar 14, 2026`, except in the dashboard's Follow-ups and Recent activity. As in the chosen mockup, those leave out this year, such as `Mar 14`, and show only the time for today.
 - The Deals table starts with the earliest close date, as the spec asks, so old closed deals come first.
@@ -56,6 +64,8 @@ Important:
 3. Fixed - Going Back to a searched table showed an empty search box and every row.
 4. Fixed - Going Back to a table of more than 200 rows lost your place.
 5. Fixed - If a pipeline move failed to save, a second quick move could be lost without a message.
+
+Found later by `npm run check`, and fixed: typing a date into "When it happened" could save the wrong date if the clock's minute changed on the way.
 
 Nits:
 

@@ -62,7 +62,13 @@ test('every figure equals what the deals add up to', async ({ page }) => {
     expect([count, value]).toEqual([String(here.length), dollars(sum(here))])
   }
   const funnel = await textVersion(page, 'Sales funnel')
-  expect(funnel.map(([stage]) => stage)).toEqual(['New', 'Qualified', 'Proposal', 'Negotiation', 'Won'])
+  expect(funnel.map(([stage]) => stage)).toEqual([
+    'New',
+    'Qualified',
+    'Proposal',
+    'Negotiation',
+    'Won',
+  ])
   expect(funnel[0][1]).toBe(dollars(sum(deals)))
   expect(funnel[4].slice(1)).toEqual([
     dollars(sum(won)),
@@ -134,7 +140,9 @@ test('winning a deal raises revenue by its value', async ({ page }) => {
   await page.goto('/')
   await expect(figure(page, 'Deals won this month')).toHaveText(/^[1-9]/)
   await page.waitForTimeout(1300)
-  const before = Number((await figure(page, 'Revenue won this month').textContent())!.replace(/\D/g, ''))
+  const before = Number(
+    (await figure(page, 'Revenue won this month').textContent())!.replace(/\D/g, ''),
+  )
 
   await page.getByRole('link', { name: 'Pipeline' }).click()
   const from = (await page.getByRole('link', { name: /^Claims reporting/ }).boundingBox())!

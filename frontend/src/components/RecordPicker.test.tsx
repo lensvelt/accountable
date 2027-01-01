@@ -43,6 +43,15 @@ test('search finds the right record, by name or by what tells it apart', async (
   expect(onChange).toHaveBeenCalledWith(2)
 })
 
+test('the box points to its list while open', async () => {
+  open()
+  const box = screen.getByRole('combobox', { name: 'Organization' })
+  expect(box).not.toHaveAttribute('aria-controls')
+  await userEvent.click(box)
+  const list = screen.getByRole('dialog', { name: 'Choose organization' })
+  expect(box).toHaveAttribute('aria-controls', list.id)
+})
+
 test('says when nothing matches', async () => {
   open()
   await userEvent.click(screen.getByRole('combobox', { name: 'Organization' }))

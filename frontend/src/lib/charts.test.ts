@@ -12,13 +12,16 @@ test.each([
   [1_100_000, [0, 500_000, 1_000_000, 1_500_000]],
 ])('the axis for %i has round steps', (largest, ticks) => expect(axisTicks(largest)).toEqual(ticks))
 
-test.each([1, 999, 1001, 2400, 7200, 48_750, 999_999_999])('the axis always reaches %i', (largest) => {
-  const ticks = axisTicks(largest)
-  expect(ticks.at(-1)).toBeGreaterThanOrEqual(largest)
-  expect(ticks.length).toBeLessThanOrEqual(6)
-  // Each label is different, so none of them misleads.
-  expect(new Set(ticks.map(shortMoney)).size).toBe(ticks.length)
-})
+test.each([1, 999, 1001, 2400, 7200, 48_750, 999_999_999])(
+  'the axis always reaches %i',
+  (largest) => {
+    const ticks = axisTicks(largest)
+    expect(ticks.at(-1)).toBeGreaterThanOrEqual(largest)
+    expect(ticks.length).toBeLessThanOrEqual(6)
+    // Each label is different, so none of them misleads.
+    expect(new Set(ticks.map(shortMoney)).size).toBe(ticks.length)
+  },
+)
 
 test('shares', () => {
   expect(percentage(90, 215)).toBe(42)
@@ -63,7 +66,13 @@ describe('the smooth line', () => {
   const numbers = (path: string) => path.match(/-?[\d.]+/g)!.map(Number)
 
   test('passes through every point and never beyond them', () => {
-    const points: [number, number][] = [[0, 10], [9, 40], [18, 20], [27, 20], [36, 5]]
+    const points: [number, number][] = [
+      [0, 10],
+      [9, 40],
+      [18, 20],
+      [27, 20],
+      [36, 5],
+    ]
     const [startX, startY, ...rest] = numbers(smoothPath(points))
     expect([startX, startY]).toEqual(points[0])
     points.slice(1).forEach((point, i) => {
@@ -78,6 +87,12 @@ describe('the smooth line', () => {
   })
 
   test('stays level when nothing changes', () => {
-    expect(smoothPath([[0, 5], [3, 5], [6, 5]])).toBe('M0 5C1 5 2 5 3 5C4 5 5 5 6 5')
+    expect(
+      smoothPath([
+        [0, 5],
+        [3, 5],
+        [6, 5],
+      ]),
+    ).toBe('M0 5C1 5 2 5 3 5C4 5 5 5 6 5')
   })
 })

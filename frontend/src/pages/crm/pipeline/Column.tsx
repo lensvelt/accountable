@@ -50,7 +50,10 @@ export const Column = memo(function Column({ column, marker, reveal, onAdd }: Co
   useEffect(() => {
     if (reveal === null || deals.length === 0) return
     const index = Math.min(reveal, deals.length - 1)
-    if (drawAll) scroller.current?.querySelector(`[data-index="${index}"]`)?.scrollIntoView({ block: 'nearest' })
+    if (drawAll)
+      scroller.current
+        ?.querySelector(`[data-index="${index}"]`)
+        ?.scrollIntoView({ block: 'nearest' })
     else virtualizer.scrollToIndex(index)
   }, [reveal, deals.length, drawAll, virtualizer])
 
@@ -63,7 +66,10 @@ export const Column = memo(function Column({ column, marker, reveal, onAdd }: Co
             {column.count.toLocaleString('en-US')}
           </span>
         </div>
-        <p className="num mt-1.5 text-xl leading-[1.35] font-semibold tracking-[-0.06em]" data-figure="value">
+        <p
+          className="num mt-1.5 text-xl leading-[1.35] font-semibold tracking-[-0.06em]"
+          data-figure="value"
+        >
           {money(column.value)}
         </p>
         <p data-figure="expected">

@@ -21,7 +21,12 @@ export function Headlines({ data: { months, open, open_stages } }: { data: Dashb
       >
         <TrendLine values={months.map(({ revenue }) => revenue)} />
       </Tile>
-      <Tile title="Deals won this month" figure={now.deals} count note={`${before.deals} last month`}>
+      <Tile
+        title="Deals won this month"
+        figure={now.deals}
+        count
+        note={`${before.deals} last month`}
+      >
         <MiniBars values={months.slice(-8).map(({ deals }) => deals)} />
       </Tile>
       <Tile title="Open pipeline" figure={open.value} note={plural(open.count, 'open deal')}>
@@ -93,7 +98,14 @@ function TrendLine({ values }: { values: number[] }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={x} cy={y} r={4} fill="var(--color-sea)" stroke="var(--color-sea-deep)" strokeWidth={2} />
+      <circle
+        cx={x}
+        cy={y}
+        r={4}
+        fill="var(--color-sea)"
+        stroke="var(--color-sea-deep)"
+        strokeWidth={2}
+      />
     </svg>
   )
 }
@@ -125,19 +137,17 @@ function MiniBars({ values }: { values: number[] }) {
 function SplitBar({ stages }: { stages: Dashboard['open_stages'] }) {
   const shown = useGlide(stages.map(({ value }) => value))
   const total = stages.reduce((sum, { value }) => sum + value, 0)
-  let end = 0
+  const widths = shown.map((value) => (total === 0 ? 0 : (value / total) * (WIDTH + 3)))
   return (
     <svg {...graphic}>
       {stages.map(({ stage }, index) => {
-        const x = end
-        const width = total === 0 ? 0 : (shown[index] / total) * (WIDTH + 3)
-        end += width
+        const x = widths.slice(0, index).reduce((sum, width) => sum + width, 0)
         return (
           <rect
             key={stage}
             x={x}
             y={13}
-            width={Math.max(0, width - 3)}
+            width={Math.max(0, widths[index] - 3)}
             height={14}
             rx={4}
             fill={STAGE_COLOR[stage]}

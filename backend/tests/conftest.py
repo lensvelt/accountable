@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from shutil import copyfile
@@ -25,7 +26,6 @@ class Clock:
     """Stands in for the computer's clock."""
 
     def __init__(self, monkeypatch):
-        self.moment = None
         self.set(TODAY)
         monkeypatch.setattr(clock, "now", lambda: self.moment)
 
@@ -54,7 +54,7 @@ def empty_database(tmp_path_factory) -> Path:
 
 
 @pytest.fixture
-def app(settings, empty_database, tmp_path) -> FastAPI:
+def app(settings, empty_database, tmp_path) -> Generator[FastAPI]:
     """The app with a new, empty database, copied because that is quicker than creating it."""
     copyfile(empty_database, tmp_path / "test.db")
     app = create_app(settings)
@@ -63,7 +63,7 @@ def app(settings, empty_database, tmp_path) -> FastAPI:
 
 
 @pytest.fixture
-def client(app) -> TestClient:
+def client(app) -> Generator[TestClient]:
     # Opening it once keeps one event loop, instead of starting one for every request.
     with TestClient(app, base_url="http://localhost", raise_server_exceptions=False) as client:
         yield client

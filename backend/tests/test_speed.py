@@ -1,8 +1,8 @@
 """Half a second each, with 2,000 of every kind of record. (R54)"""
 
 import time
-from itertools import cycle
 from datetime import date, timedelta
+from itertools import cycle
 
 import pytest
 
