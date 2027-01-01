@@ -128,6 +128,19 @@ test('when the first of two moves fails, the second stays', async () => {
   expect(names('Proposal')).toEqual(['Beta'])
 })
 
+test('when the first of two moves fails, the second still lands below the same card', async () => {
+  const { pending, moves } = await open()
+  await moveByKeyboard('Alpha', 'ArrowRight')
+  await moveByKeyboard('Gamma', 'ArrowLeft')
+  expect(names('New')).toEqual(['Beta', 'Gamma'])
+  await act(async () => pending[0].fail())
+  await waitFor(() => expect(names('New')).toEqual(['Alpha', 'Beta', 'Gamma']))
+  await waitFor(() => expect(moves()).toHaveLength(2))
+  expect(moves()[1].body).toEqual({ stage: 'New', place: 2 })
+  await act(async () => pending[1].finish())
+  expect(names('New')).toEqual(['Alpha', 'Beta', 'Gamma'])
+})
+
 test('Escape puts the card back, and dropping it where it was saves nothing', async () => {
   const { moves } = await open()
   await press(screen.getByRole('link', { name: /^Alpha/ }), 'Space')

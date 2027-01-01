@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { STAGES } from '../lib/stages'
@@ -77,6 +77,17 @@ test('the search stays in the address, and comes back from it', async () => {
   const { router } = showTable()
   await userEvent.type(screen.getByRole('searchbox'), 'york')
   await waitFor(() => expect(router.state.location.search).toBe('?q=york'))
+  expect(screen.getByRole('searchbox')).toHaveValue('york')
+})
+
+test('Back returns to a search after the table was opened afresh', async () => {
+  const { router } = showTable()
+  await userEvent.type(screen.getByRole('searchbox'), 'york')
+  await waitFor(() => expect(router.state.location.search).toBe('?q=york'))
+  await act(() => router.navigate('/'))
+  await waitFor(() => expect(names()).toHaveLength(4))
+  await act(() => router.navigate(-1))
+  await waitFor(() => expect(names()).toEqual(['Gamma']))
   expect(screen.getByRole('searchbox')).toHaveValue('york')
 })
 

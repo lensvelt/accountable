@@ -1,4 +1,5 @@
 import { Agent } from 'node:http'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
@@ -11,6 +12,8 @@ const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173)
 // quiet seconds, before the server would close them at five.
 const agent = new Agent({ keepAlive: true, timeout: 2000 })
 
+const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   logLevel: 'warn',
@@ -21,6 +24,10 @@ export default defineConfig({
     host: '127.0.0.1',
     port: webPort,
     strictPort: true,
+    // Vite would otherwise hand any file in the project, the database included, to any page on
+    // this computer. Only the screens' own code can be fetched, and only by the screens.
+    cors: false,
+    fs: { allow: [folder('.'), folder('../node_modules')] },
     // The server checks which address a request came from, so that has to be passed on as it is.
     proxy: { '/api': { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false, agent } },
   },

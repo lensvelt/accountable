@@ -162,9 +162,9 @@ def test_just_after_midnight_still_works(settings, the_clock):
     )
 
 
-def test_a_hosted_database_is_never_replaced_by_a_local_file(tmp_path, monkeypatch):
-    """Without the library for it, this has to fail, not fill a file called "postgres"."""
+def test_an_address_that_is_not_a_file_is_refused(tmp_path, monkeypatch):
+    """It must not fill a local file called "postgres" instead."""
     monkeypatch.chdir(tmp_path)
-    with pytest.raises(Exception):  # noqa: B017 - which error depends on what is installed
+    with pytest.raises(ValueError, match="SQLite file"):
         create_if_new("postgresql://nobody@127.0.0.1:1/postgres", seed.fill)
     assert list(tmp_path.iterdir()) == []

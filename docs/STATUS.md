@@ -33,13 +33,35 @@ Not included, as agreed: everything under "Not in the MVP" in `docs/intent.md`, 
 ## Good to know
 
 - The server answers only to this computer, and refuses requests from other websites.
-- Date boxes show dates in the computer's own format. Everywhere else they read like `Mar 14, 2026`.
+- Date boxes show dates in the computer's own format. Everywhere else they read like `Mar 14, 2026`, except in the dashboard's Follow-ups and Recent activity. As in the chosen mockup, those leave out this year, such as `Mar 14`, and show only the time for today.
 - The Deals table starts with the earliest close date, as the spec asks, so old closed deals come first.
 - Large replies could lose their end on Windows when passed from the server to the screens. Connections are now kept open to prevent it, and `e2e/large-lists.spec.ts` checks it. See `frontend/vite.config.ts`.
 - Small additions to the plan: `backend/crm/records.py` and `frontend/src/pages/crm/shared/` hold code used by several sales pages, and TanStack Virtual draws only the rows in view in long lists.
 - dnd-kit's "sortable" add-on, listed in the plan, wasn't needed, so it isn't installed.
-- Moving to a hosted database such as Supabase's Postgres still needs its Python driver and a trial run. It has not been tried.
+- Moving to a hosted database such as Supabase's Postgres has not been started. The app refuses any database address that isn't a SQLite file. Moving would need a Python driver, code to create the tables there, and a trial run.
 - Starlette suggests replacing `httpx`, used only by the server tests, with `httpx2`. `httpx` still works, so that one notice is silenced in `pyproject.toml`.
 - The dashboard and pipeline were compared with the chosen mockup pixel by pixel, using the mockup's own data, and match. One difference is deliberate: below about 1,540 pixels wide, the small graphics beside the headline figures are slightly smaller than the mockup's, so figures over $1 million don't touch them.
 - The menu's icons are drawn in `frontend/src/components/icons.tsx` to match the mockup. The others are Lucide's.
 - Tested on Windows only. Mac and Linux are untried.
+
+## Review of January 1, 2027
+
+The branch was reviewed against `docs/REVIEW.md`. All ten findings are fixed. Each fix to the code has a test that fails without it.
+
+Important:
+
+1. Fixed - Typing a date into "When it happened" could save the wrong date, when the month or day began with 0.
+2. Fixed - Other pages on the same computer could read project files, including the database, while the app was open.
+3. Fixed - Going Back to a searched table showed an empty search box and every row.
+4. Fixed - Going Back to a table of more than 200 rows lost your place.
+5. Fixed - If a pipeline move failed to save, a second quick move could be lost without a message.
+
+Nits:
+
+1. Fixed - "Describe what happened." stayed on screen after a description was typed.
+2. Fixed - A deal form with several mistakes didn't show them all at once.
+3. Fixed - This file said every date shows its year, but some on the dashboard don't.
+4. Fixed - `backend/db.py` had code for a hosted database, which the spec says not to build yet.
+5. Fixed - A broken character in text gave a general error instead of a message beside the field.
+
+Still to check: page speed with 2,000 records on an idle computer, and the libraries for known security problems.

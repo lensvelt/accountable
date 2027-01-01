@@ -11,7 +11,7 @@ import {
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import { ArrowDown, ArrowUp, Pencil, Search, Trash2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+import { useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { plural } from '../lib/format'
 import { Button, IconButton } from './Button'
 import { EmptyState } from './EmptyState'
@@ -67,8 +67,10 @@ function useSearch() {
   const location = useLocation()
   const [search, setSearch] = useState(params.get('q') ?? '')
 
-  // The address can also change from outside, such as by clicking this section in the sidebar.
-  const fromTable = location.state?.fromTable === true
+  // The address can also change from outside: by clicking this section in the sidebar, or by Back,
+  // which can return to an address that came from typing here.
+  const wentBack = useNavigationType() === 'POP'
+  const fromTable = location.state?.fromTable === true && !wentBack
   useEffect(() => {
     if (!fromTable) setSearch(new URLSearchParams(location.search).get('q') ?? '')
   }, [fromTable, location.key, location.search])
@@ -147,7 +149,9 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
   const inView = virtualizer.getVirtualItems()
   const drawn = drawAll ? found : inView.map((item) => found[item.index])
   const before = drawAll || !inView.length ? 0 : inView[0].start - top
-  const after = drawAll || !inView.length ? 0 : virtualizer.getTotalSize() - inView.at(-1)!.end + top
+  // Full height even before any row is drawn, so Back can return to the same place.
+  const below = inView.length ? virtualizer.getTotalSize() - inView.at(-1)!.end + top : virtualizer.getTotalSize()
+  const after = drawAll ? 0 : below
 
   const sort = (id: string) => {
     const reverse = id === sortedBy && !descending

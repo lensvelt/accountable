@@ -6,16 +6,33 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Any
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 
 MAX_ID = 2**63 - 1
+
+
+# Plain words for problems found before a field's own check can run.
+PLAIN_MESSAGES = {
+    "missing": "This is needed.",
+    "extra_forbidden": "This can't be set here.",
+}
 
 
 class FieldErrors(Exception):
     """Problems found after the basic checks, as a message for each field."""
 
-    def __init__(self, **errors: str):
-        self.errors = errors
+    def __init__(self, errors: dict[str, str] | None = None, /, **more: str):
+        self.errors = {**(errors or {}), **more}
+
+
+def field_messages(problems: Iterable[dict[str, Any]], skip: int = 0) -> dict[str, str]:
+    """One message for each wrong field. `skip` leaves out the start of each location."""
+    errors: dict[str, str] = {}
+    for problem in problems:
+        field = ".".join(str(part) for part in problem["loc"][skip:])
+        message = PLAIN_MESSAGES.get(problem["type"], problem["msg"])
+        errors.setdefault(field, message.removeprefix("Value error, "))
+    return errors
 
 
 class Form(BaseModel):
@@ -26,12 +43,26 @@ class Form(BaseModel):
     def sent(self) -> dict[str, Any]:
         return self.model_dump(exclude_unset=True)
 
+    @classmethod
+    def problems(cls, data: dict[str, Any]) -> dict[str, str]:
+        """A message for each wrong field, for forms with more checks to make before replying."""
+        try:
+            cls.model_validate(data)
+        except ValidationError as error:
+            return field_messages(error.errors())
+        return {}
+
 
 def _clean(value: Any) -> str | None:
     if value is None:
         return None
     if not isinstance(value, str):
         raise ValueError("Enter text.")
+    try:
+        value.encode()
+    except UnicodeEncodeError:
+        # Half of a pair, such as part of an emoji. It can't be stored.
+        raise ValueError("Remove the broken character, then try again.") from None
     return value.strip() or None
 
 

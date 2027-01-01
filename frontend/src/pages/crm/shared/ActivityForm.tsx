@@ -11,41 +11,56 @@ import { fromLocalInput, toLocalInput } from '../../../lib/format'
 
 export const TYPES: ActivityType[] = ['Note', 'Call', 'Email']
 
-/** `happened_at` is blank until someone changes it, which means "now". */
-const BLANK = { description: '', happened_at: '', follow_up_date: '' }
+const BLANK = { description: '', follow_up_date: '' }
 
 /** Always open on the page, so logging a call is: choose Call, type, save. */
 export function ActivityForm({ owner }: { owner: Owner }) {
   const [type, setType] = useState<ActivityType>('Note')
   const [values, setValues] = useState(BLANK)
+  /**
+   * Null until someone changes it, which means "now". A box that is part-way through being typed
+   * in reports itself as empty, and has to be left alone.
+   */
+  const [happened, setHappened] = useState<string | null>(null)
+  const [errors, setErrors] = useState<Record<string, string>>({})
   const add = useAddActivity(owner)
   const toast = useToast()
 
   const now = toLocalInput(new Date())
-  const errors = add.error instanceof ApiError ? add.error.fields : {}
-  const form: FormState<typeof BLANK> = {
-    values: { ...values, happened_at: values.happened_at || now },
+  const form: FormState<typeof BLANK & { happened_at: string }> = {
+    values: { ...values, happened_at: happened ?? now },
     errors,
-    set: (changes) => setValues((current) => ({ ...current, ...changes })),
+    set: ({ happened_at, ...changes }) => {
+      if (happened_at !== undefined) setHappened(happened_at)
+      setValues((current) => ({ ...current, ...changes }))
+      const changed = happened_at === undefined ? changes : { ...changes, happened_at }
+      setErrors((current) =>
+        Object.fromEntries(Object.entries(current).filter(([name]) => !(name in changed))),
+      )
+    },
   }
+  const placed = add.error instanceof ApiError && Object.keys(add.error.fields).length > 0
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (add.isPending) return
-    const happened = fromLocalInput(values.happened_at)
     add.mutate(
       {
         type,
         description: values.description,
         follow_up_date: values.follow_up_date || null,
-        ...(happened && { happened_at: happened }),
+        // An unfinished or emptied time is sent blank, for the server to ask for one.
+        ...(happened !== null && { happened_at: fromLocalInput(happened) ?? '' }),
       },
       {
         onSuccess: () => {
           setValues(BLANK)
+          setHappened(null)
+          setErrors({})
           setType('Note')
           toast(`${type} saved`)
         },
+        onError: (error) => setErrors(error instanceof ApiError ? error.fields : {}),
       },
     )
   }
@@ -75,7 +90,7 @@ export function ActivityForm({ owner }: { owner: Owner }) {
             Save {type.toLowerCase()}
           </Button>
         </div>
-        {add.error && Object.keys(errors).length === 0 && (
+        {add.error && !placed && (
           <p role="alert" className="text-sm font-medium text-raspberry-deep">
             {add.error.message}
           </p>

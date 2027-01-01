@@ -55,6 +55,10 @@ test('the status filter works with the search, and Back returns to both', async 
   await page.getByRole('link', { name: 'Contacts' }).click()
   await expect(count(page)).toHaveText('60 contacts')
   await expect(page.getByLabel('Search contacts')).toHaveValue('')
+
+  await page.goBack()
+  await expect(firstColumn(page)).toHaveText(['Laura Finch'])
+  await expect(page.getByLabel('Search contacts')).toHaveValue('beacon')
 })
 
 test('sorts, with blanks last both ways', async ({ page }) => {

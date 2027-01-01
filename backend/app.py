@@ -21,17 +21,10 @@ from backend.crm import (
     timeline,
 )
 from backend.db import Database, create_if_new
-from backend.fields import FieldErrors
+from backend.fields import FieldErrors, field_messages
 
 # There is no sign-in, so the server answers only to this computer's own names.
 LOCAL_HOSTS = ["localhost", "127.0.0.1"]
-
-
-# Plain words for problems found before a field's own check can run.
-PLAIN_MESSAGES = {
-    "missing": "This is needed.",
-    "extra_forbidden": "This can't be set here.",
-}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -69,13 +62,8 @@ async def http_error(request: Request, error: HTTPException) -> JSONResponse:
 
 async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
     """One message for each wrong field, so the form can show it beside that field."""
-    errors: dict[str, str] = {}
-    for problem in error.errors():
-        # The location starts with where the value came from, such as "body".
-        field = ".".join(str(part) for part in problem["loc"][1:])
-        message = PLAIN_MESSAGES.get(problem["type"], problem["msg"])
-        errors.setdefault(field, message.removeprefix("Value error, "))
-    return _needs_correcting(errors)
+    # Each location starts with where the value came from, such as "body".
+    return _needs_correcting(field_messages(error.errors(), skip=1))
 
 
 async def field_errors(request: Request, error: FieldErrors) -> JSONResponse:

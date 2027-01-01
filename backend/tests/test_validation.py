@@ -41,11 +41,38 @@ def test_names_are_required(api, deal_base, blank):
 
 def test_every_wrong_field_gets_its_own_message(api):
     errors = api.errors("POST", "/deals", name=" ", value=None, organization_id=None)
-    # The organization is checked once the basics are right.
-    assert set(errors) == {"name", "value"}
-    assert errors["name"] == "Enter the deal's name."
+    assert errors == {
+        "name": "Enter the deal's name.",
+        "value": "Enter whole dollars, from 0 to 999,999,999.",
+        "organization_id": "Choose an organization.",
+    }
     errors = api.errors("POST", "/contacts", name="", email="dana", status="Friend")
     assert set(errors) == {"name", "email", "status"}
+
+
+def test_a_deals_own_rules_are_checked_along_with_the_basics(api, deal_base):
+    body = {"name": "", "organization_id": None, "main_contact_id": 999, "close_date": "2099-01-01"}
+    wrong = {"name", "organization_id", "main_contact_id", "close_date"}
+    assert set(api.errors("POST", "/deals", **body, value=1, stage="Won")) == wrong
+
+    won = api.post("/deals", **deal_base, stage="Won")
+    assert set(api.errors("PATCH", f"/deals/{won['id']}", **body)) == wrong
+    assert api.get(f"/deals/{won['id']}") == won
+
+
+def test_an_unknown_stage_is_the_only_stage_problem_reported(api, deal_base):
+    body = {**deal_base, "stage": "Maybe", "close_date": "2099-01-01"}
+    assert list(api.errors("POST", "/deals", **body)) == ["stage"]
+
+
+def test_a_broken_character_is_explained_beside_its_field(api, client, deal_base):
+    for address in ("/api/organizations", "/api/contacts", "/api/deals"):
+        reply = client.post(
+            address, content=b'{"name": "\\ud800"}', headers={"content-type": "application/json"}
+        )
+        assert reply.status_code == 422
+        assert reply.json()["errors"]["name"] == "Remove the broken character, then try again."
+    assert api.organization("Caf\u00e9 \U0001f600")["name"] == "Caf\u00e9 \U0001f600"
 
 
 def test_a_deal_needs_an_organization(api):

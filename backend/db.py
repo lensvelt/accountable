@@ -15,7 +15,6 @@ from sqlalchemy import (
     MetaData,
     create_engine,
     event,
-    inspect,
     make_url,
 )
 from sqlalchemy.types import TypeDecorator
@@ -39,8 +38,6 @@ class UtcDateTime(TypeDecorator):
 
 
 def make_engine(url: str) -> Engine:
-    if make_url(url).get_backend_name() != "sqlite":
-        return create_engine(url)
     # The timeout is how long to wait while `npm run seed` is replacing the data.
     engine = create_engine(url, connect_args={"timeout": 15})
 
@@ -76,7 +73,8 @@ def create_if_new(url: str, fill: Callable[[Connection], None]) -> bool:
     It is built under another name, so an interrupted start can't leave half a database.
     """
     if make_url(url).get_backend_name() != "sqlite":
-        return _create_hosted_if_new(url, fill)
+        # Carrying on would fill a local file named after the hosted database.
+        raise ValueError("Accountable keeps its data in a SQLite file. Use a sqlite:/// address.")
     path = Path(make_url(url).database)
     if path.exists():
         return False
@@ -92,20 +90,6 @@ def create_if_new(url: str, fill: Callable[[Connection], None]) -> bool:
         engine.dispose()
     unfinished.replace(path)
     return True
-
-
-def _create_hosted_if_new(url: str, fill: Callable[[Connection], None]) -> bool:
-    """For a database that isn't a file, which has to exist already but may have no tables."""
-    engine = make_engine(url)
-    try:
-        with engine.begin() as connection:
-            if inspect(connection).get_table_names():
-                return False
-            metadata.create_all(connection)
-            fill(connection)
-        return True
-    finally:
-        engine.dispose()
 
 
 def _get_db(request: Request) -> Database:

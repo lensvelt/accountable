@@ -28,3 +28,24 @@ test('a long list always arrives whole', async ({ page }) => {
   })
   expect(lost).toBe(0)
 })
+
+test('Back returns to the same place in a list too long to draw at once', async ({ page }) => {
+  for (let number = 1; number <= 230; number++) {
+    await page.request.post('/api/contacts', { data: { name: `Extra person ${number}` } })
+  }
+  await page.goto('/contacts')
+  await expect(count(page)).toHaveText('290 contacts')
+  await page.evaluate(() => window.scrollTo(0, 6000))
+  // Whichever row is now in the middle of the window.
+  const inMiddle = () =>
+    page.evaluate(() => document.elementFromPoint(500, 450)?.closest('tr')?.querySelector('a')?.text)
+  await expect.poll(inMiddle).toMatch(/^Extra person/)
+  const name = (await inMiddle())!
+  const row = page.getByRole('link', { name, exact: true })
+  const before = await page.evaluate(() => window.scrollY)
+  await row.click()
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+  await page.goBack()
+  await expect(row).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBe(before)
+})

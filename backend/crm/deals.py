@@ -80,7 +80,7 @@ def _view(connection, deal_id: int):
     return deal
 
 
-def _check_links(connection, current, values) -> None:
+def _link_errors(connection, current, values) -> dict[str, str]:
     errors = {}
     if "organization_id" in values:
         organization_id = values["organization_id"]
@@ -93,8 +93,26 @@ def _check_links(connection, current, values) -> None:
     contact_id = values.get("main_contact_id")
     if contact_id and not records.exists(connection, contacts, contact_id):
         errors["main_contact_id"] = "That contact no longer exists. Choose another."
+    return errors
+
+
+def _checked(connection, form: type[Form], current, body: dict[str, Any]):
+    """The values to save and any timeline entry, or a message for every wrong field at once."""
+    errors = form.problems(body)
+    # The fields that are right still go through the remaining checks.
+    right = {name: value for name, value in body.items() if name not in errors}
+    asked = DealChanges.model_validate(right).sent()
+    if current is None:
+        asked.setdefault("stage", "New")
+    errors |= _link_errors(connection, current, asked)
+    if "stage" not in errors:
+        try:
+            values, entry = apply_deal_rules(current, asked, clock.today())
+        except FieldErrors as problem:
+            errors |= problem.errors
     if errors:
-        raise FieldErrors(**errors)
+        raise FieldErrors(errors)
+    return values, entry
 
 
 @router.get("")
@@ -104,11 +122,9 @@ def list_deals(db: Db) -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=201)
-def add_deal(body: NewDeal, db: Db) -> dict[str, Any]:
-    asked = {"stage": body.stage, **body.sent()}
+def add_deal(body: dict[str, Any], db: Db) -> dict[str, Any]:
     with db.write() as connection:
-        _check_links(connection, None, asked)
-        values, _ = apply_deal_rules(None, asked, clock.today())
+        values, _ = _checked(connection, NewDeal, None, body)
         values["position"] = top_position(connection, values["stage"])
         return _view(connection, records.add(connection, deals, values))
 
@@ -120,12 +136,10 @@ def view_deal(deal_id: int, db: Db) -> dict[str, Any]:
 
 
 @router.patch("/{deal_id}")
-def edit_deal(deal_id: int, body: DealChanges, db: Db) -> dict[str, Any]:
-    asked = body.sent()
+def edit_deal(deal_id: int, body: dict[str, Any], db: Db) -> dict[str, Any]:
     with db.write() as connection:
         current = records.require(connection, deals, deal_id)
-        _check_links(connection, current, asked)
-        values, entry = apply_deal_rules(current, asked, clock.today())
+        values, entry = _checked(connection, DealChanges, current, body)
         if entry:
             values["position"] = top_position(connection, values["stage"])
         records.change(connection, deals, deal_id, values)

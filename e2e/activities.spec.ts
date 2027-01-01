@@ -30,6 +30,28 @@ test("a deal's call shows on its main contact's page, naming the deal", async ({
   await expect(logged.getByRole('link', { name: 'Headquarters refit' })).toBeVisible()
 })
 
+test('a date can be typed a key at a time', async ({ page }) => {
+  await page.goto('/contacts?q=Mina')
+  await page.getByRole('link', { name: 'Mina Park' }).click()
+  const box = page.getByLabel('When it happened')
+  await expect(box).toBeVisible()
+  // The order of the day, month and year depends on the computer, so the same keys are also
+  // typed into a plain copy of the box. Every part starts with the 0 that used to cause trouble.
+  await box.evaluate((element: HTMLInputElement) => {
+    const plain = document.createElement('input')
+    Object.assign(plain, { id: 'plain', type: 'datetime-local', max: element.max })
+    plain.value = element.value
+    document.body.append(plain)
+  })
+  const plain = page.locator('#plain')
+  for (const each of [box, plain]) {
+    await each.focus()
+    await page.keyboard.type('05050505', { delay: 30 })
+  }
+  expect(await plain.inputValue()).toContain('05-05')
+  expect(await box.inputValue()).toBe(await plain.inputValue())
+})
+
 test('edit, follow up, mark done and delete from the timeline', async ({ page }) => {
   await page.goto('/contacts?q=Theo')
   await page.getByRole('link', { name: 'Theo Laurent' }).click()

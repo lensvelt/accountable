@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { expect, test } from './fixtures'
 
 const SECTIONS = [
@@ -61,4 +62,16 @@ test('the screens can reach the server', async ({ page }) => {
   const reply = await page.request.get('/api/nothing-here')
   expect(reply.status()).toBe(404)
   expect(await reply.json()).toEqual({ message: 'Not Found' })
+})
+
+test('the screens hand out only their own code, and only to themselves', async ({ page }) => {
+  const project = fileURLToPath(new URL('..', import.meta.url)).replaceAll('\\', '/')
+  const ask = (path: string) =>
+    page.request.get(path, { headers: { origin: 'http://localhost:3000' } })
+  for (const file of ['pyproject.toml', 'backend/seed.py']) {
+    expect((await ask(`/@fs/${project}${file}`)).status()).toBe(403)
+  }
+  const own = await ask('/src/main.tsx')
+  expect(own.status()).toBe(200)
+  expect(own.headers()).not.toHaveProperty('access-control-allow-origin')
 })
