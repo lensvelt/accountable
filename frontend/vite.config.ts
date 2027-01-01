@@ -1,0 +1,31 @@
+import { Agent } from 'node:http'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+const apiPort = process.env.ACCOUNTABLE_API_PORT ?? '8000'
+const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173)
+
+// Connections to the server are kept open and used again. Opening a new one for each request, as
+// Vite does otherwise, sometimes loses the end of a large reply on Windows. They close after two
+// quiet seconds, before the server would close them at five.
+const agent = new Agent({ keepAlive: true, timeout: 2000 })
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  logLevel: 'warn',
+  // One each, so the tests can run their own copy while the app is open.
+  cacheDir: `../node_modules/.vite/${webPort}`,
+  server: {
+    // Open to this computer only, because there is no sign-in.
+    host: '127.0.0.1',
+    port: webPort,
+    strictPort: true,
+    // The server checks which address a request came from, so that has to be passed on as it is.
+    proxy: { '/api': { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false, agent } },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test-setup.ts',
+  },
+})

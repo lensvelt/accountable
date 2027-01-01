@@ -1,0 +1,77 @@
+import { daysFromNow, expect, startFresh, test } from './fixtures'
+
+startFresh()
+
+test('logging a call takes three steps', async ({ page }) => {
+  await page.goto('/contacts?q=Mina')
+  await page.getByRole('link', { name: 'Mina Park' }).click()
+
+  await page.getByText('Call', { exact: true }).first().click()
+  await page.getByLabel('What happened').fill('Asked for a price by Friday')
+  await page.getByRole('button', { name: 'Save call' }).click()
+
+  const latest = page.getByRole('listitem').filter({ hasText: 'Asked for a price by Friday' })
+  await expect(latest).toContainText('Call')
+  await expect(page.getByLabel('What happened')).toHaveValue('')
+  await page.reload()
+  await expect(latest).toBeVisible()
+})
+
+test("a deal's call shows on its main contact's page, naming the deal", async ({ page }) => {
+  await page.goto('/deals?q=Headquarters')
+  await page.getByRole('link', { name: 'Headquarters refit' }).click()
+  await page.getByText('Email', { exact: true }).first().click()
+  await page.getByLabel('What happened').fill('Sent the lift drawings')
+  await page.getByRole('button', { name: 'Save email' }).click()
+  await expect(page.getByText('Sent the lift drawings')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Victor Ames' }).click()
+  const logged = page.getByRole('listitem').filter({ hasText: 'Sent the lift drawings' })
+  await expect(logged.getByRole('link', { name: 'Headquarters refit' })).toBeVisible()
+})
+
+test('edit, follow up, mark done and delete from the timeline', async ({ page }) => {
+  await page.goto('/contacts?q=Theo')
+  await page.getByRole('link', { name: 'Theo Laurent' }).click()
+  await page.getByLabel('What happened').fill('Wants a tour')
+  await page.getByLabel('Follow up on').fill(daysFromNow(-1))
+  await page.getByRole('button', { name: 'Save note' }).click()
+  const logged = page.getByRole('listitem').filter({ hasText: 'Wants a tour' })
+  await expect(logged).toContainText('1 day overdue')
+
+  await logged.getByRole('button', { name: 'Edit note' }).click()
+  const form = page.getByRole('dialog')
+  await form.getByLabel('Follow up on').fill(daysFromNow(1))
+  await form.getByRole('button', { name: 'Save activity' }).click()
+  await expect(logged).toContainText('Tomorrow')
+
+  await logged.getByRole('checkbox').click()
+  await expect(logged.getByRole('checkbox')).toBeChecked()
+  await page.reload()
+  await expect(logged.getByRole('checkbox')).toBeChecked()
+
+  await logged.getByRole('button', { name: 'Delete note' }).click()
+  const question = page.getByRole('alertdialog', { name: 'Delete this note?' })
+  await expect(question).toContainText('Its follow-up will be deleted too.')
+  await question.getByRole('button', { name: 'Delete note' }).click()
+  await expect(logged).toHaveCount(0)
+})
+
+test('a follow-up shows on the dashboard until it is done', async ({ page }) => {
+  await page.goto('/contacts?q=Theo')
+  await page.getByRole('link', { name: 'Theo Laurent' }).click()
+  await page.getByLabel('What happened').fill('Send the brochure')
+  await page.getByLabel('Follow up on').fill(daysFromNow(-30))
+  await page.getByRole('button', { name: 'Save note' }).click()
+  await expect(page.getByText('30 days overdue')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  const followUp = page.getByRole('listitem').filter({ hasText: '30 days overdue' })
+  await expect(followUp).toContainText('Send the brochure')
+  await followUp.getByRole('button', { name: 'Mark done: Send the brochure' }).click()
+  await expect(followUp).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Theo Laurent' }).first().click()
+  const logged = page.getByRole('listitem').filter({ hasText: 'Send the brochure' })
+  await expect(logged.getByRole('checkbox')).toBeChecked()
+})

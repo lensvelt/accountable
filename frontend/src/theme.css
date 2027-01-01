@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource/instrument-serif';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+  /* Only the brand's colors exist, so nothing else can be used by accident. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-page: #f0f4f5;
+  --color-midnight: #073b4c;
+  --color-mist: #cdd8db;
+  --color-muted: #4a6672;
+  --color-outline: #6b8591;
+  --color-sea: #06d6a0;
+  --color-sea-hover: #05c793;
+  --color-sea-deep: #04775a;
+  --color-sea-pale: #ddf8f0;
+  --color-marigold: #ffc145;
+  --color-marigold-deep: #855300;
+  --color-marigold-pale: #fff3da;
+  --color-coral: #f78c6b;
+  --color-coral-deep: #a63f1c;
+  --color-coral-pale: #feede7;
+  --color-cerulean: #118ab2;
+  --color-cerulean-deep: #0c6a8a;
+  --color-cerulean-pale: #dff0f6;
+  --color-gray-pale: #e3eaec;
+  --color-raspberry: #ef476f;
+  --color-raspberry-deep: #c2224b;
+  --color-raspberry-hover: #a81c40;
+  --color-raspberry-pale: #fde8ed;
+
+  --font-sans: 'Instrument Sans Variable', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+
+  --font-weight-semibold: 650;
+
+  --radius-panel: 16px;
+  --radius-card: 10px;
+  --shadow-panel: 0 1px 2px rgb(7 59 76 / 0.04), 0 6px 20px rgb(7 59 76 / 0.05);
+  --shadow-card: 0 1px 2px rgb(7 59 76 / 0.1);
+  --shadow-float: 0 2px 6px rgb(7 59 76 / 0.08), 0 14px 36px rgb(7 59 76 / 0.2);
+
+  --animate-appear: appear 150ms ease-out;
+  --animate-rise: rise 200ms ease-out;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-midnight);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  /* Chrome doesn't count the calendar button inside a date box as :focus-visible. */
+  input[type^='date']:focus-within,
+  :focus-visible {
+    outline: 3px solid var(--color-cerulean-deep);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Money, percentages, counts and dates. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: -0.03em;
+}

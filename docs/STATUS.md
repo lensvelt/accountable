@@ -1,6 +1,43 @@
-The project has not yet started.
+# Status
 
-- Intent: `docs/intent.md` clarified with Brett's answers on users, sample data, deleting, deal rules, timelines and success criteria
-- Setup: brand guidelines moved from `docs/BRAND.md` into the `brand` skill (`.claude/skills/brand/SKILL.md`)
-- Design: `docs/spec.md` written with the requirements and design; Brett agreed the recommended answer to every concern
-- Mockups: three designs for the dashboard and pipeline in `docs/mockups/`, with screenshots; Brett chose mockup 1's dashboard and mockup 2's pipeline, combined in `docs/mockups/mockup-chosen.html` and recorded in `docs/spec.md`
+The MVP in `docs/plan.md` is built: all six phases. What's left is Brett's own walk-through, which is the final sign-off.
+
+## Run it
+
+1. Install [Node.js](https://nodejs.org) 24 or later, and [uv](https://docs.astral.sh/uv/getting-started/installation).
+2. Open a terminal in this folder and run `npm run dev`. The first start needs the internet and can take a few minutes. Later starts don't need it.
+3. Open http://localhost:5173 in Chrome.
+4. Press Ctrl+C in the terminal to stop it.
+
+The first start fills the app with sample data. After that, your changes are kept in `data/accountable.db`.
+
+If it says a port is in use, Accountable is probably already open in another terminal.
+
+## Test it
+
+`npm test` runs every test and lists what passed and failed. It takes about four minutes and needs Google Chrome. It uses its own ports and databases, so the app can stay open and your data isn't touched.
+
+## Reset it
+
+`npm run seed` replaces everything with fresh sample data. It works with the app open or closed, and **wipes any changes you have made**. Run it before a demo, because the sample dates are set relative to the day it runs.
+
+## What's done
+
+- **Dashboard**: headline figures, revenue and deals won by month, open pipeline, sales funnel, follow-ups and recent activity.
+- **Organizations, Contacts and Deals**: search, sort, add, edit and delete, and a page for each record. Contacts and deals also have a timeline of notes, calls, emails and stage changes.
+- **Pipeline**: a board where deals are dragged between stages by mouse or keyboard.
+- **Start, test and reset commands**, and sample data.
+
+Not included, as agreed: everything under "Not in the MVP" in `docs/intent.md`, such as sign-in and hosting.
+
+## Good to know
+
+- The server answers only to this computer, and refuses requests from other websites.
+- Date boxes show dates in the computer's own format. Everywhere else they read like `Mar 14, 2026`.
+- The Deals table starts with the earliest close date, as the spec asks, so old closed deals come first.
+- Large replies could lose their end on Windows when passed from the server to the screens. Connections are now kept open to prevent it, and `e2e/large-lists.spec.ts` checks it. See `frontend/vite.config.ts`.
+- Small additions to the plan: `backend/crm/records.py` and `frontend/src/pages/crm/shared/` hold code used by several sales pages, and TanStack Virtual draws only the rows in view in long lists.
+- dnd-kit's "sortable" add-on, listed in the plan, wasn't needed, so it isn't installed.
+- Moving to a hosted database such as Supabase's Postgres still needs its Python driver and a trial run. It has not been tried.
+- Starlette suggests replacing `httpx`, used only by the server tests, with `httpx2`. `httpx` still works, so that one notice is silenced in `pyproject.toml`.
+- Tested on Windows only. Mac and Linux are untried.

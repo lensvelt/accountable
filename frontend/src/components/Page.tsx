@@ -1,0 +1,42 @@
+import { ChevronLeft } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+
+type PageProps = {
+  title: string
+  /** A line under the title. */
+  summary?: ReactNode
+  /** The list this page belongs to, with a way back to it. */
+  parent?: { to: string; label: string }
+  /** The page's main buttons, shown on the right. */
+  action?: ReactNode
+  className?: string
+  children?: ReactNode
+}
+
+export function Page({ title, summary, parent, action, className, children }: PageProps) {
+  return (
+    <div className={className}>
+      <title>{`${title} - Accountable`}</title>
+      <header className="mb-5.5 flex items-end justify-between gap-6">
+        <div className="min-w-0">
+          {parent && (
+            <Link
+              to={parent.to}
+              className="-ml-1 mb-1 inline-flex items-center gap-0.5 rounded text-sm font-medium text-cerulean-deep hover:underline"
+            >
+              <ChevronLeft size={16} aria-hidden />
+              {parent.label}
+            </Link>
+          )}
+          <h1 className="text-[28px] leading-tight font-semibold tracking-tight wrap-anywhere">
+            {title}
+          </h1>
+          {summary}
+        </div>
+        {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+      </header>
+      {children}
+    </div>
+  )
+}
