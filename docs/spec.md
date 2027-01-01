@@ -327,14 +327,17 @@ The plan confirms that current versions work together before they are fixed in t
 backend/
   app.py          creates the app
   config.py       database location and other settings
-  db.py           connection and tables
-  crm/            organizations, contacts, deals, activities, dashboard
+  db.py           database connection
+  clock.py        decides today's date
+  fields.py       general checks, such as web address and email
+  crm/            sales: its tables, organizations, contacts, deals, activities, dashboard
   seed.py         sample data
   tests/
 frontend/src/
   api/            calls to the server
   components/     shared pieces: table, dialog, labels, timeline
-  pages/          one folder per section
+  pages/crm/      one folder per section
+scripts/          what the npm commands run
 e2e/              browser tests
 data/             the database file, ignored by git
 ```
@@ -387,7 +390,7 @@ data/             the database file, ignored by git
 - **Sign-in and more users**: all requests pass through one place where a sign-in check can be added. Owner columns can be added to the tables.
 - **Hosted database**: the database address is a single setting, and SQLAlchemy Core also works with Supabase's Postgres.
 - **Changes to the tables**: the MVP creates its tables on first start. The first later change to them should bring in Alembic, so that existing data is kept.
-- **Other business areas**: everything specific to sales lives in `crm/`, so new areas sit beside it.
+- **Other business areas**: everything specific to sales lives in `backend/crm/` and `frontend/src/pages/crm/`, so new areas such as ERP sit beside them.
 
 None of these are built now.
 
