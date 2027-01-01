@@ -29,7 +29,10 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   forbidOnly: true,
-  reporter: 'list',
+  // GitHub keeps the report when a run fails. Each copy of the app writes its own.
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never', outputFolder: `playwright-report/${copy}` }]]
+    : 'list',
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     channel: 'chrome',

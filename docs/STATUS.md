@@ -29,7 +29,9 @@ If the libraries have changed, any of these installs them first. Close the app b
 - **Every time Claude Code finishes a turn**, it runs `npm run check:quick`, which takes over a minute. It skips this if no files have changed since it last ran, other than files git ignores. If that fails, Claude Code is sent back once to fix it, then allowed to stop.
 - **Claude Code can't edit `.env`**. Its editing tools are always blocked. Terminal commands are recognised by their wording, so an unusual one could get past.
 
-The last two are in `.claude/hooks/` and switched on in `.claude/settings.json`. They don't work in other coding agents.
+The last two of these are in `.claude/hooks/` and switched on in `.claude/settings.json`. They don't work in other coding agents.
+
+**Every push to GitHub**, on any branch, looks for secrets and then runs `npm run check` on GitHub's own computer. If the browser tests fail, their report can be downloaded from the run's page in the Actions tab. It's set up in `.github/workflows/ci.yml`.
 
 ## Reset it
 
@@ -42,7 +44,7 @@ The last two are in `.claude/hooks/` and switched on in `.claude/settings.json`.
 - **Pipeline**: a board where deals are dragged between stages by mouse or keyboard.
 - **Start, test and reset commands**, and sample data.
 - **One command for every check**: formatting, code quality, types, secrets, and tests covering at least 80% of the lines in the server and in the screens.
-- **Automatic checks**: on every git commit and every Claude Code turn, and a guard on `.env`.
+- **Automatic checks**: on every git commit, every Claude Code turn and every push to GitHub, and a guard on `.env`.
 - **Documents ready for future changes**: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
 
 Not included, as agreed: everything under "Not included" in `docs/spec.md`, such as sign-in and hosting.
@@ -54,6 +56,7 @@ Not included, as agreed: everything under "Not included" in `docs/spec.md`, such
 - Date boxes show dates in the computer's own format. Everywhere else they read like `Mar 14, 2026`, except in the dashboard's Follow-ups and Recent activity. As in the chosen mockup, those leave out this year, such as `Mar 14`, and show only the time for today.
 - The Deals table starts with the earliest close date, as the spec asks, so old closed deals come first.
 - Large replies could lose their end on Windows when passed from the server to the screens. Connections are now kept open to prevent it, and `e2e/large-lists.spec.ts` checks it. See `frontend/vite.config.ts`.
+- On Brett's computer, replies between local programs sometimes stall when many are sent at once. A bare test server with none of Accountable's code does it too, so the cause is outside the app. Avast is suspected, but not confirmed. It can make the browser tests fail with `socket hang up`.
 - Small additions to the plan: `backend/crm/records.py` and `frontend/src/pages/crm/shared/` hold code used by several sales pages, and TanStack Virtual draws only the rows in view in long lists.
 - dnd-kit's "sortable" add-on, listed in the plan, wasn't needed, so it isn't installed.
 - Moving to a hosted database such as Supabase's Postgres has not been started. The app refuses any database address that isn't a SQLite file. Moving would need a Python driver, code to create the tables there, and a trial run.
