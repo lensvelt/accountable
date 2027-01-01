@@ -87,7 +87,7 @@ export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
             data={months.map(({ month }, index) => ({ month, revenue: shown[index] }))}
             margin={{ top: EDGE.top, right: EDGE.right, bottom: 0, left: 0 }}
             accessibilityLayer={false}
-            className="num"
+            className="num text-xs"
           >
             <defs>
               <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
@@ -126,6 +126,7 @@ export function RevenueChart({ months, picked, onPick }: MonthChartProps) {
                   y={HEIGHT - 7}
                   month={payload.value}
                   strong={index === hot}
+                  size={index === hot ? 13 : 12}
                 />
               )}
             />

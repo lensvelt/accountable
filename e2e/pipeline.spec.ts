@@ -161,6 +161,15 @@ test('add a deal in a column, arriving at the top', async ({ page }) => {
   await expect.poll(async () => (await names(page, 'Negotiation'))[0]).toBe('Zinc plating line')
 })
 
+test('the page itself never scrolls, only the columns', async ({ page }) => {
+  await page.goto('/pipeline')
+  await expect(page.getByRole('region', { name: 'New', exact: true })).toBeVisible()
+  const spare = await page.evaluate(
+    () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+  )
+  expect(spare).toBe(0)
+})
+
 test('late deals say so on their card', async ({ page }) => {
   await expect(card(page, 'Claims reporting')).toContainText('Late')
   await expect(card(page, 'Five-site yard')).not.toContainText('Late')

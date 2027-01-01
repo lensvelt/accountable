@@ -60,7 +60,7 @@ export const FollowUps = memo(function FollowUps({ entries, today }: FollowUpsPr
       ) : (
         <ul
           ref={scroller}
-          className="-mr-2.5 max-h-88 overflow-y-auto pr-2.5 [scrollbar-width:thin]"
+          className="-mr-2.5 -ml-1.5 max-h-88 overflow-y-auto pr-2.5 pl-1.5 [scrollbar-width:thin]"
         >
           {before > 0 && <li aria-hidden style={{ height: before }} />}
           {drawn.map((index) => {
@@ -78,12 +78,12 @@ export const FollowUps = memo(function FollowUps({ entries, today }: FollowUpsPr
                   aria-label={`Mark done: ${entry.description}`}
                   title="Mark done"
                   onClick={markDone(entry)}
-                  className="m-0.5 mt-0.75 size-5 rounded-full border-2 border-outline transition-colors hover:border-sea-deep hover:bg-sea focus-visible:outline-offset-0"
+                  className="mt-px size-5 rounded-full border-2 border-outline transition-colors hover:border-sea-deep hover:bg-sea focus-visible:outline-offset-0"
                 />
-                <p className="line-clamp-3 font-medium wrap-anywhere">{entry.description}</p>
+                <p className="line-clamp-3 font-[550] wrap-anywhere">{entry.description}</p>
                 {due < today ? (
-                  <span className="num">
-                    <Label tone="raspberry">{formatDue(due, today)}</Label>
+                  <span className="num flex h-max text-[13px]">
+                    <Label tone="raspberry" size="text-[13px]">{formatDue(due, today)}</Label>
                   </span>
                 ) : (
                   <span className="num text-[13px] text-muted">{formatDue(due, today)}</span>

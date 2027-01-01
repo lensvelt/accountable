@@ -5,6 +5,9 @@ startFresh()
 // On Windows, the end of a large reply was sometimes lost between the server and the screens,
 // which left the page waiting forever. See the proxy settings in frontend/vite.config.ts.
 test('a long list always arrives whole', async ({ page }) => {
+  // Adding the records takes a while on a busy computer. Each reply below has its own short limit.
+  test.setTimeout(60_000)
+
   const notes = 'Long notes. '.repeat(400)
   for (let number = 1; number <= 150; number++) {
     const data = { name: `Large organization ${number}`, notes }

@@ -21,9 +21,9 @@ export function PipelinePage() {
   return (
     <Page
       title="Pipeline"
-      className="flex h-[calc(100vh-48px)] flex-col"
+      className="-mb-3 flex h-[calc(100vh-48px)] flex-col"
       summary={
-        <p className="mt-0.5 min-h-5.5 text-muted" data-testid="open-totals">
+        <p className="mt-0.5 min-h-[1.45em] text-muted" data-testid="open-totals">
           {open && (
             <>
               <b className="num font-semibold text-midnight">{money(open.value)}</b> open,{' '}

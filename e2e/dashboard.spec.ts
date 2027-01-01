@@ -12,6 +12,9 @@ type DealRecord = {
   late: boolean
 }
 
+/** "March 2026" as the small card writes it: "Mar 2026". */
+const shortName = (month: string) => month.replace(/^(\w{3})\w*/, '$1')
+
 const dollars = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`
 const sum = (deals: DealRecord[]) => deals.reduce((total, { value }) => total + value, 0)
 const allDeals = async (page: Page): Promise<DealRecord[]> =>
@@ -80,7 +83,7 @@ test('pointing at a month highlights it in both charts', async ({ page }) => {
   const chart = (await revenueChart(page).boundingBox())!
   const step = (chart.width - 84) / 11
   await page.mouse.move(chart.x + 50 + step * 7, chart.y + 120)
-  await expect(card(page)).toContainText(revenue[7][0]!)
+  await expect(card(page)).toContainText(shortName(revenue[7][0]!))
   await expect(card(page)).toContainText(revenue[7][1]!)
   await expect(card(page)).toContainText(new RegExp(`${deals[7][1]} deals? won`))
   await expect(card(page)).toContainText(/(more|less) than|Same as/)
@@ -88,7 +91,7 @@ test('pointing at a month highlights it in both charts', async ({ page }) => {
 
   const bars = (await page.getByTestId('deals-won').boundingBox())!
   await page.mouse.move(bars.x + (bars.width * 11.5) / 12, bars.y + 100)
-  await expect(card(page)).toContainText(`${revenue[11][0]}, so far`)
+  await expect(card(page)).toContainText(`${shortName(revenue[11][0]!)}, so far`)
   await page.mouse.move(5, 5)
   await expect(card(page)).toHaveCount(0)
 })
@@ -116,11 +119,11 @@ test('the revenue chart can be read with the arrow keys', async ({ page }) => {
   await page.keyboard.press('ArrowLeft')
   await expect(chart).toHaveAttribute('aria-valuetext', new RegExp(`^${months[11][0]}: `))
   await page.keyboard.press('ArrowLeft')
-  await expect(card(page)).toContainText(months[10][0]!)
+  await expect(card(page)).toContainText(shortName(months[10][0]!))
   await expect(card(page)).toContainText(months[10][1]!)
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
-  await expect(card(page)).toContainText(months[11][0]!)
+  await expect(card(page)).toContainText(shortName(months[11][0]!))
   await page.keyboard.press('Escape')
   await expect(card(page)).toHaveCount(0)
 })

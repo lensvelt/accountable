@@ -1,6 +1,6 @@
 import type { Month } from '../../../api/types'
 import { HoverCard } from '../../../components/HoverCard'
-import { formatLongMonth, formatMonth, money, plural } from '../../../lib/format'
+import { formatMonth, money, plural } from '../../../lib/format'
 
 /** The month pointed at, and the chart it was pointed at in. Both charts highlight it. */
 export type PickedMonth = { index: number; chart: 'revenue' | 'deals' } | null
@@ -18,7 +18,7 @@ export function MonthCard({ months, index, ...place }: MonthCardProps) {
   const before = months[index - 1]
   const soFar = index === months.length - 1 ? ', so far' : ''
   return (
-    <HoverCard {...place} title={`${formatLongMonth(month)}${soFar}`} figure={money(revenue)}>
+    <HoverCard {...place} title={`${formatMonth(month)} ${month.slice(0, 4)}${soFar}`} figure={money(revenue)}>
       <span>{plural(deals, 'deal')} won</span>
       {before && <span>{comparison(revenue - before.revenue, formatMonth(before.month))}</span>}
     </HoverCard>

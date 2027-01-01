@@ -29,7 +29,7 @@ export function Page({ title, summary, parent, action, className, children }: Pa
               {parent.label}
             </Link>
           )}
-          <h1 className="text-[28px] leading-tight font-semibold tracking-tight wrap-anywhere">
+          <h1 className="text-[28px] leading-[1.2] font-semibold tracking-[-0.02em] wrap-anywhere">
             {title}
           </h1>
           {summary}

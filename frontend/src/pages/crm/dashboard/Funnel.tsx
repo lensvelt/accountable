@@ -79,7 +79,7 @@ export function Funnel({ stages, dealsWon }: FunnelProps) {
                     strokeWidth={3}
                   />
                 )}
-                <text x={left} y={16} fontSize={14} className="fill-midnight font-semibold">
+                <text x={left} y={16} fontSize={14} className="fill-midnight font-[600]">
                   {stage}
                 </text>
                 <text

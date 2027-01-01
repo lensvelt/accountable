@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { axisTicks, funnelShape, percentage } from './charts'
+import { axisTicks, funnelShape, percentage, smoothPath } from './charts'
 import { shortMoney } from './format'
 
 const BOX = { width: 500, top: 30, height: 200 }
@@ -56,5 +56,28 @@ describe('the funnel', () => {
     for (const { path } of funnelShape([1, 0, 0, 0, 0], BOX)) {
       expect(path).not.toMatch(/NaN|Infinity|undefined/)
     }
+  })
+})
+
+describe('the smooth line', () => {
+  const numbers = (path: string) => path.match(/-?[\d.]+/g)!.map(Number)
+
+  test('passes through every point and never beyond them', () => {
+    const points: [number, number][] = [[0, 10], [9, 40], [18, 20], [27, 20], [36, 5]]
+    const [startX, startY, ...rest] = numbers(smoothPath(points))
+    expect([startX, startY]).toEqual(points[0])
+    points.slice(1).forEach((point, i) => {
+      const [, firstPull, , secondPull, x, y] = rest.slice(i * 6, i * 6 + 6)
+      expect([x, y]).toEqual(point)
+      const ends = [points[i][1], point[1]]
+      for (const pull of [firstPull, secondPull]) {
+        expect(pull).toBeGreaterThanOrEqual(Math.min(...ends))
+        expect(pull).toBeLessThanOrEqual(Math.max(...ends))
+      }
+    })
+  })
+
+  test('stays level when nothing changes', () => {
+    expect(smoothPath([[0, 5], [3, 5], [6, 5]])).toBe('M0 5C1 5 2 5 3 5C4 5 5 5 6 5')
   })
 })

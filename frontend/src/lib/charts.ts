@@ -68,3 +68,20 @@ export function funnelShape(
     return { x, height: half * 2, path: path.filter(Boolean).join('') }
   })
 }
+
+/** A smooth curve through every point, which never goes beyond the points on either side. */
+export function smoothPath(points: [x: number, y: number][]): string {
+  const slopes = points.slice(1).map(([x, y], i) => (y - points[i][1]) / (x - points[i][0]))
+  // Level at each peak and dip, and otherwise between the slopes on either side.
+  const lean = points.map((_, i) => {
+    const before = slopes[i - 1] ?? slopes[i]
+    const after = slopes[i] ?? slopes[i - 1]
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after)
+  })
+  return points.reduce((path, [x, y], i) => {
+    if (i === 0) return `M${x} ${y}`
+    const [fromX, fromY] = points[i - 1]
+    const third = (x - fromX) / 3
+    return `${path}C${fromX + third} ${fromY + lean[i - 1] * third} ${x - third} ${y - lean[i] * third} ${x} ${y}`
+  }, '')
+}

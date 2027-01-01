@@ -10,13 +10,13 @@ export const CardView = memo(function CardView({ card }: { card: Card }) {
     <>
       <div className="grid grid-cols-[minmax(0,1fr)_40px] gap-1">
         <div>
-          <h3 className="text-sm leading-tight font-semibold wrap-anywhere">{card.name}</h3>
+          <h3 className="text-sm leading-[1.3] font-[600] wrap-anywhere">{card.name}</h3>
           <p className="text-[12.5px] text-muted wrap-anywhere">{card.organization_name}</p>
         </div>
         <Ring card={card} />
       </div>
       <div className="mt-1.25 flex flex-wrap items-center justify-between gap-x-1.5 text-xs">
-        <span className="num text-[13.5px] font-semibold">{money(card.value)}</span>
+        <span className="num text-[13.5px] font-bold">{money(card.value)}</span>
         {card.late && <LateLabel />}
         <span className="num basis-full text-muted">{formatDate(card.close_date)}</span>
       </div>

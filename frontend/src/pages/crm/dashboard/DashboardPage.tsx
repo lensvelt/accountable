@@ -21,7 +21,7 @@ export function DashboardPage() {
     <Page
       title="Dashboard"
       summary={
-        <p className="min-h-7.5 font-serif text-[23px] leading-tight text-muted" data-testid="summary">
+        <p className="min-h-[1.3em] font-serif text-[23px] leading-[1.3] text-muted" data-testid="summary">
           {data && summary(data)}
         </p>
       }

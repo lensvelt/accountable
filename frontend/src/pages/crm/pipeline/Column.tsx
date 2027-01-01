@@ -17,7 +17,7 @@ const HEADING: Record<Stage, string> = {
 
 /** Longer columns draw only the cards near the part in view, which keeps big boards quick. */
 const DRAW_ALL_UP_TO = 40
-const USUAL_HEIGHT = 118
+const USUAL_HEIGHT = 123
 
 type ColumnProps = {
   column: PipelineColumn
@@ -56,25 +56,27 @@ export const Column = memo(function Column({ column, marker, reveal, onAdd }: Co
 
   return (
     <section aria-label={stage} className="flex min-h-0 min-w-40 flex-col">
-      <div className={`mb-2.5 rounded-xl px-3.5 pt-3 pb-3.25 leading-snug ${HEADING[stage]}`}>
-        <div className="flex justify-between text-[15px]">
+      <div className={`mb-2.5 rounded-xl px-3.5 pt-3 pb-3.25 leading-[1.35] ${HEADING[stage]}`}>
+        <div className="flex justify-between text-[15px] leading-[1.3]">
           <h2 className="font-semibold">{stage}</h2>
-          <span className="num text-[13px] font-semibold">
+          <span className="num text-[12.5px] font-semibold">
             {column.count.toLocaleString('en-US')}
           </span>
         </div>
-        <p className="num mt-1.5 text-xl font-semibold tracking-[-0.06em]" data-figure="value">
+        <p className="num mt-1.5 text-xl leading-[1.35] font-semibold tracking-[-0.06em]" data-figure="value">
           {money(column.value)}
         </p>
-        <p className="text-[12.5px]" data-figure="expected">
-          <span className="num">{moneyFromCents(column.expected_cents)}</span> expected
+        <p data-figure="expected">
+          <span className="text-[12.5px]">
+            <span className="num">{moneyFromCents(column.expected_cents)}</span> expected
+          </span>
         </p>
       </div>
       <button
         type="button"
         aria-label={`Add deal in ${stage}`}
         onClick={() => onAdd(stage)}
-        className="mb-2 flex items-center justify-center gap-1.5 rounded-card bg-gray-pale p-2 text-[13.5px] font-semibold transition-colors hover:bg-mist"
+        className="mb-1 flex items-center justify-center gap-1.5 rounded-card bg-gray-pale p-2 text-[13.5px] font-[600] transition-colors hover:bg-mist"
       >
         <Plus size={15} aria-hidden />
         Add deal

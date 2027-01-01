@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Dashboard } from '../../../api/types'
+import { smoothPath } from '../../../lib/charts'
 import { money, plural, shortMoney } from '../../../lib/format'
 import { STAGE_COLOR } from '../../../lib/stages'
 import { useGlide } from '../../../lib/useGlide'
@@ -52,16 +53,18 @@ function Tile({ title, figure, count, note, children }: TileProps) {
     >
       <h2>{title}</h2>
       <p
-        className="num my-0.75 text-[clamp(22px,calc(3.125vw-18px),27px)] leading-tight font-semibold tracking-[-0.06em]"
+        className="num my-0.75 text-[clamp(22px,calc(3.125vw-18px),27px)] leading-tight font-[600] tracking-[-0.06em]"
         title={format(figure)}
         data-testid="figure"
       >
         {text}
       </p>
-      <p className="text-[13px] text-muted">{note}</p>
+      <p>
+        <span className="text-[13px] text-muted">{note}</span>
+      </p>
       <div
         aria-hidden
-        className="absolute top-1/2 right-4.5 w-[clamp(60px,calc(12.5vw-100px),80px)] -translate-y-1/2"
+        className="absolute top-1/2 right-4.5 w-[clamp(60px,calc(12.5vw-100px),92px)] -translate-y-1/2"
       >
         {children}
       </div>
@@ -75,15 +78,15 @@ const graphic = { viewBox: `0 0 ${WIDTH} 40`, className: 'block w-full overflow-
 function TrendLine({ values }: { values: number[] }) {
   const shown = useGlide(values)
   const most = Math.max(1, ...values)
-  const points = shown.map((value, index) => [
+  const points = shown.map((value, index): [number, number] => [
     3 + (index * 83) / (values.length - 1),
     36 - (value / most) * 30,
   ])
   const [x, y] = points.at(-1)!
   return (
     <svg {...graphic}>
-      <polyline
-        points={points.join(' ')}
+      <path
+        d={smoothPath(points)}
         fill="none"
         stroke="var(--color-sea-deep)"
         strokeWidth={2.5}
@@ -151,7 +154,7 @@ function ShareRing({ share }: { share: number }) {
   const around = 2 * Math.PI * circle.r
   return (
     <svg viewBox={`0 0 ${WIDTH} 48`} className="block w-full overflow-visible">
-      <g transform="translate(68 24)">
+      <g transform="translate(66 24)">
         <circle {...circle} stroke="var(--color-sea-pale)" />
         {shown > 0 && (
           <circle

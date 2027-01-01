@@ -20,3 +20,8 @@ unexpected happened or a better approach was found.
 - Observation: the mockup's figures were shorter than the real ones, so "$1,438,900" nearly touched the small graphic beside it, and phone numbers were cut off in the Contacts table at 1280 pixels wide.
 - Action: check every screen at 1280 with the longest realistic figures and names, not only at the mockup's width.
 - Confidence: high
+
+- 2027-01-01 - Comparing the built screens with the mockup
+- Observation: looking at screenshots side by side had passed a jagged trend line, different menu icons, smaller labels and a page that scrolled by 12 pixels.
+- Action: feed the mockup's own data to the app in a browser test, then compare every text's position and style, and every pixel. Different data hides small differences.
+- Confidence: high

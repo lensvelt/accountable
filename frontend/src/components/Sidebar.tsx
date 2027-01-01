@@ -1,12 +1,13 @@
-import { BriefcaseBusiness, Building2, LayoutDashboard, SquareKanban, Users } from 'lucide-react'
+import { LayoutDashboard } from 'lucide-react'
 import { NavLink } from 'react-router'
+import { ContactsIcon, DealsIcon, OrganizationsIcon, PipelineIcon } from './icons'
 
 const SECTIONS = [
   { to: '/', label: 'Dashboard', Icon: LayoutDashboard },
-  { to: '/organizations', label: 'Organizations', Icon: Building2 },
-  { to: '/contacts', label: 'Contacts', Icon: Users },
-  { to: '/deals', label: 'Deals', Icon: BriefcaseBusiness },
-  { to: '/pipeline', label: 'Pipeline', Icon: SquareKanban },
+  { to: '/organizations', label: 'Organizations', Icon: OrganizationsIcon },
+  { to: '/contacts', label: 'Contacts', Icon: ContactsIcon },
+  { to: '/deals', label: 'Deals', Icon: DealsIcon },
+  { to: '/pipeline', label: 'Pipeline', Icon: PipelineIcon },
 ]
 
 export function Sidebar() {

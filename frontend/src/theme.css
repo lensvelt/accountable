@@ -37,6 +37,13 @@
 
   --font-weight-semibold: 650;
 
+  /* Text keeps the body's line height at every size, unless it is given its own. */
+  --text-xs--line-height: 1.45;
+  --text-sm--line-height: 1.45;
+  --text-base--line-height: 1.45;
+  --text-lg--line-height: 1.45;
+  --text-xl--line-height: 1.45;
+
   --radius-panel: 16px;
   --radius-card: 10px;
   --shadow-panel: 0 1px 2px rgb(7 59 76 / 0.04), 0 6px 20px rgb(7 59 76 / 0.05);

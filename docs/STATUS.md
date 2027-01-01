@@ -40,4 +40,6 @@ Not included, as agreed: everything under "Not in the MVP" in `docs/intent.md`, 
 - dnd-kit's "sortable" add-on, listed in the plan, wasn't needed, so it isn't installed.
 - Moving to a hosted database such as Supabase's Postgres still needs its Python driver and a trial run. It has not been tried.
 - Starlette suggests replacing `httpx`, used only by the server tests, with `httpx2`. `httpx` still works, so that one notice is silenced in `pyproject.toml`.
+- The dashboard and pipeline were compared with the chosen mockup pixel by pixel, using the mockup's own data, and match. One difference is deliberate: below about 1,540 pixels wide, the small graphics beside the headline figures are slightly smaller than the mockup's, so figures over $1 million don't touch them.
+- The menu's icons are drawn in `frontend/src/components/icons.tsx` to match the mockup. The others are Lucide's.
 - Tested on Windows only. Mac and Linux are untried.

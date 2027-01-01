@@ -39,11 +39,11 @@ export function OpenPipeline({ stages }: { stages: Dashboard['open_stages'] }) {
           >
             <div className="mb-1.5 flex justify-between text-sm">
               <span>
-                <b className="font-semibold">{stage}</b>{' '}
+                <b className="font-bold">{stage}</b>{' '}
                 <span className="text-muted">{plural(count, 'deal')}</span>
               </span>
               <span className="num">
-                <b className="font-semibold">{shortMoney(expected[index])}</b>{' '}
+                <b className="font-bold">{shortMoney(expected[index])}</b>{' '}
                 <span className="text-muted">of {shortMoney(values[index])}</span>
               </span>
             </div>

@@ -12,10 +12,12 @@ const TONES = {
 
 export type Tone = keyof typeof TONES
 
-export function Label({ tone, children }: { tone: Tone; children: ReactNode }) {
+type LabelProps = { tone: Tone; size?: 'text-xs' | 'text-[13px]'; children: ReactNode }
+
+export function Label({ tone, size = 'text-xs', children }: LabelProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md px-1.75 py-px text-xs leading-5 font-semibold whitespace-nowrap ${TONES[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-md px-1.75 py-px leading-[1.45] font-semibold whitespace-nowrap ${size} ${TONES[tone]}`}
     >
       {children}
     </span>

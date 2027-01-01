@@ -24,7 +24,7 @@ export function HoverCard({ x, y, within, title, figure, children }: HoverCardPr
       className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full animate-appear rounded-xl bg-white px-3.75 py-2.75 text-[13px] leading-normal whitespace-nowrap text-muted shadow-float transition-[left,top] duration-150 ease-out [&>*]:block"
     >
       <span>{title}</span>
-      <b className="num text-xl leading-snug font-semibold text-midnight">{figure}</b>
+      <b className="num text-xl leading-[1.35] font-semibold text-midnight">{figure}</b>
       {children}
     </div>
   )
