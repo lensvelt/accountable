@@ -18,18 +18,20 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted.
 
-From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
+Deleting an organization keeps its contacts and deals, with their organization left blank. Deleting a contact keeps its deals, with their main contact left blank. The dashboard's past figures don't change either way. Deleting a contact or deal also deletes the activities logged on it, including their follow-ups, and the warning says how many will go. Activities logged on a deal stay with that deal when its main contact is deleted.
+
+From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. An activity logged on a deal also appears in the timeline of the deal's main contact, naming the deal it came from, so the contact's page tells the full story. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
 
 ### Four kinds of record
 
 - **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
 - **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
-- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
+- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes. A new deal needs a name, a value and an organization before it can be saved; the main contact and close date can be added later. When a deal moves to Won or Lost, its close date is set to that day, so its revenue counts in the month it was won; the date can still be edited afterwards.
 - **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
 
 ### Sample data
 
-Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with realistic sample data, so every screen looks alive the first time it starts: a general business-to-business company's organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
 
 ### Look and feel
 
@@ -37,7 +39,8 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 ## Affected users and systems
 
-- One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later.
+- This version is a course project, built to learn from and to demonstrate. It uses sample data only, and nobody's real business depends on it yet.
+- The design is for one salesperson at a small company that sells to other companies, using Accountable on their own computer every day. The rest of the sales team joins later.
 - No other systems are involved yet.
 
 ## Constraints
@@ -58,6 +61,9 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+9. It is good enough to demo: someone seeing it for the first time would take it for a professional product.
+10. Everyday jobs are quick: logging a call or adding a deal takes a salesperson only a few seconds.
+11. It is a solid base to extend: sign-in, more users and online hosting can be added later without a rebuild.
 
 ## Open questions
 
