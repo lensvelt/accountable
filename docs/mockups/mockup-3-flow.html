@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><link rel="stylesheet" href="shared/common.css">
+<title>Mockup 3: Flow</title>
+<style>
+.flow{padding:24px 28px 26px;margin-bottom:18px}
+.flow .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}.flow h2{font-size:20px;letter-spacing:-.015em}
+.key{display:flex;gap:36px;text-align:right}.key b{display:block;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.06em}
+.five{display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px}.five>div{padding-right:22px}
+.five h3{font-size:16px;font-weight:650}.five p{font-size:13.5px;color:var(--muted)}.five p .num{color:var(--ink);font-weight:600}
+.five .t{height:10px;border-radius:5px;overflow:hidden;margin:9px 0 7px}.five .t i{display:block;height:100%}
+.row{display:grid;gap:18px;margin-bottom:18px}.r1{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.r2{grid-template-columns:1fr 1fr;margin:0}
+.st{display:flex;align-items:baseline;gap:12px;margin:2px 0 8px}.st b{font-size:28px;font-weight:600;letter-spacing:-.06em}.st span{font-size:13.5px;color:var(--muted)}
+.scroll{max-height:390px;overflow:auto;scrollbar-width:thin;margin-right:-10px;padding-right:10px}
+.share{display:flex;gap:3px;height:16px;margin:0 0 16px}.share i{border-radius:5px}
+.tot{display:flex;gap:36px;align-items:center}.tot b{display:block;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.05em}.tot span{font-size:13.5px;color:var(--muted)}
+.col{border-radius:16px;padding:14px 9px 9px}.ch{padding:0 6px 11px}.ch h2{font-size:16px;display:flex;justify-content:space-between}
+.ch p{font-size:13px;line-height:1.5;margin-top:3px}.ch p b{font-size:15px}
+.card{padding:12px 13px;margin-bottom:8px}.card .v{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:650;letter-spacing:-.05em}
+.card h3{font-size:13.5px;line-height:1.35;font-weight:600;margin-top:3px}.card p{font-size:12.5px;color:var(--muted)}
+.meter{height:5px;border-radius:3px;background:#E3EAEC;margin:9px 0 5px;overflow:hidden}.meter i{display:block;height:100%}
+.card .d{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.add{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;font-size:14px;font-weight:600;border-radius:10px;margin-top:5px}.add:hover{background:#fff}.add .i{width:15px}
+</style></head><body><script src="shared/common.js"></script><script>
+function flow(F,w,h){ // each stage is a block whose height is the value reaching it
+ const s=w/5,mid=h/2,H=f=>f.v/F.funnel[0].v*(h-4),b=46;
+ return `<svg class="chart" viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="Sales funnel, value reaching each stage">`+F.funnel.map((f,i)=>{
+  const a=H(f)/2,n=F.funnel[i+1]?H(F.funnel[i+1])/2:a,x=i*s,e=x+s-(i<4?3:0),q=e-b,r=i?0:12,z=i===4?12:0,dark=i>2;
+  const d=i===4?`M${x} ${mid-a}H${e-z}q${z} 0 ${z} ${z}V${mid+a-z}q0 ${z} ${-z} ${z}H${x}Z`:`M${x+r} ${mid-a}H${q}C${q+b/2} ${mid-a} ${q+b/2} ${mid-n} ${e} ${mid-n}V${mid+n}C${q+b/2} ${mid+n} ${q+b/2} ${mid+a} ${q} ${mid+a}H${x+r}q${-r} 0 ${-r} ${-r}V${mid-a+r}q0 ${-r} ${r} ${-r}Z`;
+  const ink=dark?'#fff':'#073B4C';
+  return `<path d="${d}" fill="${i===3?f.t:f.c}" data-tip="${money(f.v)} reached ${f.k}"/><text x="${x+18}" y="${mid+1}" style="font-size:25px;font-weight:650;fill:${ink};letter-spacing:-.06em;pointer-events:none">${short(f.v)}</text><text x="${x+18}" y="${mid+22}" style="font-size:13px;fill:${ink};pointer-events:none">${Math.round(f.v/F.funnel[0].v*100)}%</text>`}).join('')+'</svg>';
+}
+start((m,F)=>{
+ m.innerHTML=`<div class="head"><div><h1>Dashboard</h1><p class="serif muted">${F.line}</p></div><span class="num muted">${date(TODAY)}</span></div>
+ <section class="panel flow"><div class="top"><div><h2>Sales funnel</h2><p class="muted" style="font-size:14px">Value reaching each stage: open deals, and those closed in the last 12 months</p></div><div class="key"><div>Open pipeline<b class="num">${money(F.ov)}</b></div><div>Expected revenue<b class="num">${money(F.oe)}</b></div></div></div><div id="fl"></div>
+ <div class="five">${F.open.map(o=>`<div data-tip="${o.k}\n${money(o.v)} open\n${money(o.e)} expected"><h3>${o.k}</h3><div class="t" style="background:${o.b}"><i style="width:${o.e/o.v*100}%;background:${o.c}"></i></div><p><span class="num">${money(o.v)}</span> in ${plural(o.n,'open deal')}</p><p><span class="num">${money(o.e)}</span> expected</p></div>`).join('')}<div><h3>Won</h3><div class="t" style="background:var(--ink)"></div><p><span class="num">${money(tot('Won').v)}</span> in ${plural(tot('Won').n,'deal')}</p><p>Last 12 months</p></div></div></section>
+ <div class="row r1"><section class="panel"><h2>Revenue won by month</h2><div class="st"><b class="num">${money(F.now.v)}</b><span>this month, ${money(F.last.v)} last month</span></div><div id="line"></div></section><section class="panel"><h2>Deals won by month</h2><div class="st"><b class="num">${F.now.n}</b><span>this month, ${F.last.n} last month</span></div><div id="bars"></div></section></div>
+ <div class="row r2"><section class="panel"><div class="ph"><h2>Follow-ups</h2><span class="num muted">${follow.length}</span></div><ul class="scroll">${follow.map(followItem).join('')}</ul></section><section class="panel"><div class="ph"><h2>Recent activity</h2></div><ul class="scroll">${recent.map(actItem).join('')}</ul></section></div>`;
+ fl.innerHTML=flow(F,fl.clientWidth,214); line.innerHTML=lineChart(F,line.clientWidth,204); bars.innerHTML=barChart(F,bars.clientWidth,204);
+},(m,F)=>{
+ m.innerHTML=`<div class="head"><h1>Pipeline</h1><div class="tot"><div><span>Open value</span><b class="num">${money(F.ov)}</b></div><div><span>Expected revenue</span><b class="num">${money(F.oe)}</b></div><button class="btn">${icon('plus')}Add deal</button></div></div>
+ <div class="share" role="img" aria-label="Share of open value by stage">${F.open.map(o=>`<i style="flex:${o.v};background:${o.c}" data-tip="${o.k}: ${Math.round(o.v/F.ov*100)}% of open value"></i>`).join('')}</div>
+ <div class="cols">${STAGES.map(s=>{const t=tot(s.k);return `<section class="col" style="background:${s.b}"><div class="ch" style="color:${s.t}"><h2>${s.k}<span class="num">${t.n}</span></h2><p><b class="num">${money(t.v)}</b><br><span class="num">${money(t.e)}</span> expected</p></div>${cards(s.k,(d,k)=>`<div class="v num">${money(d.value)}${isLate(d,k)?lateTag:''}</div><h3>${d.name}</h3><p>${d.org}</p><div class="meter"><i style="width:${d.prob}%;background:${s.c}"></i></div><div class="d num"><span>${d.prob}%</span><span>${date(d.close)}</span></div>`)}${addBtn(s.k)}</section>`}).join('')}</div>`;
+});
+</script></body></html>

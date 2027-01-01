@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><link rel="stylesheet" href="shared/common.css">
+<title>Chosen mockup: Overview dashboard and Day plan pipeline</title>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.tiles b{display:block;font-size:31px;line-height:1.25;font-weight:600;letter-spacing:-.06em;margin:3px 0}
+.tiles small{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px}
+.left{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}.wide{grid-column:1/-1}
+.rail{display:flex;flex-direction:column;gap:16px;height:0;min-height:100%}
+.rail .panel ul{max-height:352px;overflow:auto;scrollbar-width:thin;margin-right:-10px;padding-right:10px}
+.rail .panel:last-child{flex:1;min-height:0;display:flex;flex-direction:column}.rail .panel:last-child ul{max-height:none;flex:1;min-height:0}
+.ob{margin-bottom:10px}.ob .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+.ob .t{height:16px;border-radius:4px;overflow:hidden}.ob .t i{display:block;height:100%;border-radius:0 4px 4px 0}
+.fn{display:grid;grid-template-columns:96px 1fr 122px;align-items:center;gap:12px;height:38px}
+.fn i{display:block;height:32px;border-radius:6px;margin:auto}.fn .num{text-align:right;font-size:13.5px}
+.hd{border-radius:12px;padding:12px 14px 13px;margin-bottom:10px;line-height:1.35}.hd h2{display:flex;justify-content:space-between;font-size:15px}
+.hd b{display:block;font-size:20px;font-weight:650;letter-spacing:-.06em;margin-top:6px}.hd span{font-size:12.5px}
+.cards{margin:0 -3px;padding:0 3px}.card{padding:10px 12px;margin-bottom:7px;box-shadow:0 1px 2px rgb(7 59 76/.1)}
+.card .a{display:grid;grid-template-columns:1fr 40px;gap:4px}.card h3{font-size:14px;line-height:1.3;font-weight:600}.card p{font-size:12.5px;color:var(--muted)}
+.ring{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:650}.ring span{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.card .f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 6px;margin-top:5px;font-size:12px}.card .f b{font-size:13.5px}
+.add{display:flex;justify-content:center;align-items:center;gap:6px;padding:8px;margin-bottom:8px;font-size:13.5px;font-weight:600;border-radius:10px;background:#E3EAEC}.add:hover{background:var(--mist)}.add .i{width:15px}
+.tl{font-size:15px;color:var(--muted);margin-top:2px}.tl b{color:var(--ink);font-weight:650}
+</style></head><body><script src="shared/common.js"></script><script>
+start((m,F)=>{
+ const max=Math.max(...F.open.map(o=>o.v));
+ m.innerHTML=`<div class="head"><div><h1>Dashboard</h1><p class="serif muted">${F.line}</p></div><span class="num muted">${date(TODAY)}</span></div>
+ <div class="tiles">${[['Revenue won this month',money(F.now.v),`${money(F.last.v)} last month`],['Deals won this month',F.now.n,`${F.last.n} last month`],['Open pipeline',money(F.ov),plural(F.on,'open deal')],['Expected revenue',money(F.oe),'Value times probability']].map(t=>`<div class="panel">${t[0]}<b class="num">${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
+ <div class="grid"><div class="left">
+ <section class="panel wide"><div class="ph"><h2>Revenue won by month</h2></div><div id="line"></div></section>
+ <section class="panel"><div class="ph"><h2>Deals won by month</h2></div><div id="bars"></div></section>
+ <section class="panel"><div class="ph"><h2>Open pipeline</h2><span class="muted" style="font-size:13px">Solid part is expected</span></div>${F.open.map(o=>`<div class="ob" data-tip="${o.k}: ${plural(o.n,'deal')}\n${money(o.v)} total\n${money(o.e)} expected"><div class="r"><span><b>${o.k}</b> <span class="muted">${plural(o.n,'deal')}</span></span><span class="num">${short(o.e)} of ${short(o.v)}</span></div><div class="t" style="width:${o.v/max*100}%;background:${o.b}"><i style="width:${o.e/o.v*100}%;background:${o.c}"></i></div></div>`).join('')}</section>
+ <section class="panel wide"><div class="ph"><h2>Sales funnel</h2><span class="muted" style="font-size:13px">Value reaching each stage: open deals, and those closed in the last 12 months</span></div>${F.funnel.map(f=>`<div class="fn"><span>${f.k}</span><i style="width:${f.v/F.funnel[0].v*100}%;background:${f.c}" data-tip="${money(f.v)} reached ${f.k}"></i><span class="num"><b>${short(f.v)}</b> <span class="muted">${Math.round(f.v/F.funnel[0].v*100)}%</span></span></div>`).join('')}</section>
+ </div><div class="rail"><section class="panel"><div class="ph"><h2>Follow-ups</h2><span class="num muted">${follow.length}</span></div><ul>${follow.map(followItem).join('')}</ul></section>
+ <section class="panel"><div class="ph"><h2>Recent activity</h2></div><ul>${recent.map(actItem).join('')}</ul></section></div></div>`;
+ line.innerHTML=lineChart(F,line.clientWidth,236); bars.innerHTML=barChart(F,bars.clientWidth,178);
+},(m,F)=>{
+ m.innerHTML=`<div class="head"><div><h1>Pipeline</h1><p class="tl"><b class="num">${money(F.ov)}</b> open, <b class="num">${money(F.oe)}</b> expected revenue</p></div><button class="btn">${icon('plus')}Add deal</button></div>
+ <div class="cols">${STAGES.map((s,i)=>{const t=tot(s.k);return `<section class="col"><div class="hd" style="background:${i===3||i===5?s.t:s.c};color:${i>2?'#fff':'var(--ink)'}"><h2>${s.k}<span class="num">${t.n}</span></h2><b class="num">${money(t.v)}</b><span><span class="num">${money(t.e)}</span> expected</span></div>${addBtn(s.k)}${cards(s.k,(d,k)=>`<div class="a"><div><h3>${d.name}</h3><p>${d.org}</p></div><span class="ring num" style="background:conic-gradient(${s.c} ${d.prob}%,#E3EAEC 0)" aria-label="${d.prob}% probability"><span>${d.prob}%</span></span></div><div class="f"><b class="num">${money(d.value)}</b>${isLate(d,k)?lateTag:''}<span class="num muted" style="flex-basis:100%">${date(d.close)}</span></div>`)}</section>`}).join('')}</div>`;
+});
+</script></body></html>

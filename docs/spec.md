@@ -230,7 +230,16 @@ All three are bundled with the app.
 
 ## Screens
 
-The mockups settle the final look of the dashboard and pipeline. What each screen must contain is set here.
+### Chosen mockups
+
+Brett chose the dashboard from mockup 1 and the pipeline from mockup 2, out of the three in `docs/mockups/`. They are combined in `docs/mockups/mockup-chosen.html`. Build these two screens to match its screenshots:
+
+- Dashboard: `docs/mockups/mockup-chosen-dashboard.png`
+- Pipeline: `docs/mockups/mockup-chosen-pipeline.png`
+
+What this brings: a balanced dashboard, with the headline figures first and follow-ups near the top right; and a board where each stage's color and totals stand out.
+
+The HTML file shows the exact sizes and spacing, but it is not application code. Where the mockup and this spec differ, this spec wins. The other screens take their style from these two.
 
 ### Frame
 
@@ -254,13 +263,15 @@ A fixed 208px sidebar on the left holds the name "Accountable" and the five sect
 +----------+-----------------------------------------------------------+
 ```
 
+- Four white panels across the top hold the headline figures, each with a short line of context below it: last month's figure, the number of open deals, or "Value times probability".
+- Below them, the charts take the wider left side. Follow-ups and Recent activity share a 372px column on the right, which ends level with the charts.
 - The summary line is built from real figures. With nothing outstanding it says "No overdue follow-ups and no late deals."
 - **Revenue won**: a deep Sea Green line (`#04775A`) over a flat pale Sea Green area. Plain Sea Green is too faint for a thin line on white.
 - **Deals won**: solid Sea Green bars with the count above each.
 - **Open pipeline**: one horizontal bar per open stage, in its stage color. The full bar is total value and the solid part is expected revenue, with both figures written beside it.
-- **Sales funnel**: centered bars that narrow from New to Won, in stage colors. Each shows its value and its share of the value at New.
+- **Sales funnel**: centered bars that narrow from New to Won, in stage colors. The stage name is on the left. On the right are its value and its share of the value at New.
 - Charts show exact figures on hover. Each also has a text version for screen readers.
-- The follow-ups panel scrolls inside itself when the list is long.
+- The Follow-ups and Recent activity panels each scroll inside themselves when the list is long.
 
 ### Tables
 
@@ -272,7 +283,12 @@ Two columns. The narrower left column has details and linked records. The wider 
 
 ### Pipeline
 
-Open totals sit at the top. Below, six equal columns fill the width, at least 160px each, and each scrolls on its own. A column's heading has its stage color, name, count, total value and expected revenue. While a card is dragged, a gap shows where it will land.
+- Open value and expected revenue sit under the page title, with Add deal on the right.
+- Six equal columns fill the width, at least 160px each. Each column's cards scroll on their own, while its heading and Add deal button stay in view.
+- A column's heading is a solid block in its stage color, with the stage name, number of deals, total value (largest) and expected revenue. New, Qualified and Proposal have Midnight text. Negotiation uses deep Cerulean `#0C6A8A`, Won uses Midnight and Lost uses dark gray `#4A6672`, all with white text, so the small figures stay readable.
+- Each column's Add deal button is directly under its heading, where the new card will appear.
+- Cards are white, straight on the page background. Each has the deal's name and organization, then its value and close date. A ring at the top right fills to show the probability, with the percentage written inside it. The "Late" label sits beside the value.
+- While a card is dragged, a marker shows where it will land.
 
 ### Forms and dialogs
 

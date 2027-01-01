@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><link rel="stylesheet" href="shared/common.css">
+<title>Mockup 2: Day plan</title>
+<style>
+.grid{display:grid;grid-template-columns:404px minmax(0,1fr);gap:20px}
+.today .when{display:none}.recent{display:flex;flex-direction:column;height:0;min-height:100%}.recent ul{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;margin-right:-12px;padding-right:12px}.open{flex:1;display:flex;flex-direction:column}.open .strip{flex:1}.open .strip>div{display:flex;flex-direction:column}
+.stack{display:flex;flex-direction:column;gap:20px}
+.plan{padding:24px}.plan h2{font-size:21px;letter-spacing:-.015em}
+.plan h3{font-size:14px;font-weight:650;margin:18px 0 4px;color:var(--muted)}.plan h3.o{color:var(--alert)}
+.plan .what{font-size:15.5px}
+.rev{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:32px;padding:24px 26px}
+.big{display:block;font-size:44px;line-height:1.15;font-weight:600;letter-spacing:-.07em}.sub{font-size:14px;color:var(--muted);margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:18px}.two .big{font-size:32px}
+.strip{display:flex;gap:3px}.strip>div{min-width:0}.strip .bar{flex:1;min-height:64px;border-radius:8px;overflow:hidden;display:flex;align-items:flex-end}.strip .bar i{display:block;width:100%}
+.strip p{font-size:13px;margin-top:8px;line-height:1.45}.strip p b{display:block;font-size:14px}
+.steps{display:flex;flex-direction:column;gap:6px}.steps div{display:flex;justify-content:space-between;align-items:center;height:46px;border-radius:10px;padding:0 16px;margin:auto;font-size:14px;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.hd{border-radius:12px;padding:12px 14px 13px;margin-bottom:10px;line-height:1.35}.hd h2{display:flex;justify-content:space-between;font-size:15px}
+.hd b{display:block;font-size:20px;font-weight:650;letter-spacing:-.06em;margin-top:6px}.hd span{font-size:12.5px}
+.cards{margin:0 -3px;padding:0 3px}.card{padding:10px 12px;margin-bottom:7px;box-shadow:0 1px 2px rgb(7 59 76/.1)}
+.card .a{display:grid;grid-template-columns:1fr 40px;gap:4px}.card h3{font-size:14px;line-height:1.3;font-weight:600}.card p{font-size:12.5px;color:var(--muted)}
+.ring{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:650}.ring span{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.card .f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 6px;margin-top:5px;font-size:12px}.card .f b{font-size:13.5px}
+.add{display:flex;justify-content:center;align-items:center;gap:6px;padding:8px;margin-bottom:8px;font-size:13.5px;font-weight:600;border-radius:10px;background:#E3EAEC}.add:hover{background:var(--mist)}.add .i{width:15px}
+.tl{font-size:15px;color:var(--muted);margin-top:2px}.tl b{color:var(--ink);font-weight:650}
+</style></head><body><script src="shared/common.js"></script><script>
+start((m,F)=>{
+ const G=[['Overdue',f=>days(f.due)<0,'o'],['Today',f=>days(f.due)===0],['Next 7 days',f=>days(f.due)>0&&days(f.due)<8],['Later',f=>days(f.due)>7]];
+ m.innerHTML=`<div class="head"><div><h1>Dashboard</h1><p class="serif muted">${F.line}</p></div><span class="num muted">${date(TODAY)}</span></div>
+ <div class="grid"><div class="stack"><section class="panel plan"><h2>Follow-ups</h2>${G.map(([t,q,c])=>{const l=follow.filter(q);return l.length?`<h3 class="${c||''}">${t}</h3><ul class="${t==='Today'?'today':''}">${l.map(followItem).join('')}</ul>`:''}).join('')||'<p class="muted">Nothing to follow up. Log an activity with a follow-up date to see it here.</p>'}</section></div>
+ <div class="stack"><section class="panel rev"><div><h2>Revenue won this month</h2><span class="big num">${money(F.now.v)}</span><p class="sub"><span class="num">${money(F.last.v)}</span> last month</p><div id="line"></div></div><div><h2>Deals won this month</h2><span class="big num">${F.now.n}</span><p class="sub"><span class="num">${F.last.n}</span> last month</p><div id="bars"></div></div></section>
+ <section class="panel open" style="padding:24px 26px"><div class="two"><div><h2>Open pipeline</h2><span class="big num">${money(F.ov)}</span></div><div><h2>Expected revenue</h2><span class="big num">${money(F.oe)}</span></div></div>
+ <div class="strip">${F.open.map(o=>`<div style="flex:${o.v}" data-tip="${o.k}: ${plural(o.n,'deal')}\n${money(o.v)} total\n${money(o.e)} expected"><div class="bar" style="background:${o.b}"><i style="height:${o.e/o.v*100}%;background:${o.c}"></i></div><p><b>${o.k}</b>${plural(o.n,'deal')}<br><span class="num">${short(o.v)}</span><br><span class="num muted">${short(o.e)} exp.</span></p></div>`).join('')}</div><p class="muted" style="font-size:13px;margin-top:10px">Width is total value. The solid part is expected revenue.</p></section></div>
+ <section class="panel plan recent"><h2 style="margin-bottom:8px">Recent activity</h2><ul>${recent.map(actItem).join('')}</ul></section>
+ <section class="panel" style="padding:24px 26px"><h2>Sales funnel</h2><p class="sub">Value reaching each stage: open deals, and those closed in the last 12 months</p><div class="steps">${F.funnel.map((f,i)=>`<div style="width:${f.v/F.funnel[0].v*100}%;background:${i===3?f.t:f.c};color:${i>2?'#fff':'var(--ink)'}"><span>${f.k}</span><span class="num">${short(f.v)}&ensp;${Math.round(f.v/F.funnel[0].v*100)}%</span></div>`).join('')}</div></section></div>`;
+ line.innerHTML=lineChart(F,line.clientWidth,214); bars.innerHTML=barChart(F,bars.clientWidth,214);
+},(m,F)=>{
+ m.innerHTML=`<div class="head"><div><h1>Pipeline</h1><p class="tl"><b class="num">${money(F.ov)}</b> open, <b class="num">${money(F.oe)}</b> expected revenue</p></div><button class="btn">${icon('plus')}Add deal</button></div>
+ <div class="cols">${STAGES.map((s,i)=>{const t=tot(s.k);return `<section class="col"><div class="hd" style="background:${i===3||i===5?s.t:s.c};color:${i>2?'#fff':'var(--ink)'}"><h2>${s.k}<span class="num">${t.n}</span></h2><b class="num">${money(t.v)}</b><span><span class="num">${money(t.e)}</span> expected</span></div>${addBtn(s.k)}${cards(s.k,(d,k)=>`<div class="a"><div><h3>${d.name}</h3><p>${d.org}</p></div><span class="ring num" style="background:conic-gradient(${s.c} ${d.prob}%,#E3EAEC 0)" aria-label="${d.prob}% probability"><span>${d.prob}%</span></span></div><div class="f"><b class="num">${money(d.value)}</b>${isLate(d,k)?lateTag:''}<span class="num muted" style="flex-basis:100%">${date(d.close)}</span></div>`)}</section>`}).join('')}</div>`;
+});
+</script></body></html>
