@@ -16,6 +16,8 @@ Read only the current change's folder, the one named after the current git branc
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Checks
 
 Run `npm run check` from the project root before calling any work finished. It checks the formatting, the code's quality, the types and for secrets, then runs `npm test`: the unit tests (server and screens), which must cover at least 80% of the lines in each, and the end-to-end tests in a browser. It fails if any of them fail. It takes about five minutes, needs Google Chrome, and uses its own ports and databases, so the app can stay open.
