@@ -10,6 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The plan is the one in the change's own folder, `docs/changes/<branch name>/`.
 - **Described in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
+- **Follows STANDARDS.md:** the change keeps to the coding standards in `docs/STANDARDS.md`.
 
 ## Important
 
@@ -18,3 +19,5 @@ An Important finding must be fixed before the change merges. A finding is Import
 ## Nits
 
 A nit is a small point, such as style or naming, that doesn't block the merge. Report at most five per review.
+
+Breaking a standard in `docs/STANDARDS.md` is a nit, unless it makes the code hard to understand or change. Then it is Important.

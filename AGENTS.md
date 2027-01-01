@@ -8,6 +8,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far, and how to run the app
+- `docs/STANDARDS.md`: the coding standards to follow when writing or changing code
 - `docs/REVIEW.md`: the policy every change is reviewed against
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` (what the change is for) and `plan.md` (how to build it)
 
