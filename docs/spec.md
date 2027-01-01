@@ -217,8 +217,8 @@ All three are bundled with the app.
 ### Surfaces and movement
 
 - Panels have 16px rounded corners and no outline, with a very soft shadow. Cards and inputs have 10px corners.
-- No border on one edge of a panel, no line across the top of a page, and no gradient fills.
-- Movement is brief (about 150 to 200 milliseconds) and only where it helps: a card lifting, a dialog opening, charts drawing once. It is switched off for people whose computer asks for reduced motion.
+- No border on one edge of a panel, no line across the top of a page, and no gradient fills, with one exception: the area under the revenue line.
+- Movement is brief (about 150 to 200 milliseconds) and only where it helps: a card lifting, a dialog opening. Charts are the exception: they take about a second to rise into place when the dashboard opens, and to glide from old figures to new ones when the data changes. It is switched off for people whose computer asks for reduced motion.
 
 ### Words and formats
 
@@ -234,7 +234,7 @@ All three are bundled with the app.
 
 Brett chose the dashboard from mockup 1 and the pipeline from mockup 2, out of the three in `docs/mockups/`. They are combined in `docs/mockups/mockup-chosen.html`. Build these two screens to match its screenshots:
 
-- Dashboard: `docs/mockups/mockup-chosen-dashboard.png`
+- Dashboard: `docs/mockups/mockup-chosen-dashboard.png`, and `mockup-chosen-dashboard-hover.png` with a month pointed at. Brett asked for its charts to be more refined and dynamic than mockup 1's, so they have been redrawn.
 - Pipeline: `docs/mockups/mockup-chosen-pipeline.png`
 
 What this brings: a balanced dashboard, with the headline figures first and follow-ups near the top right; and a board where each stage's color and totals stand out.
@@ -263,14 +263,15 @@ A fixed 208px sidebar on the left holds the name "Accountable" and the five sect
 +----------+-----------------------------------------------------------+
 ```
 
-- Four white panels across the top hold the headline figures, each with a short line of context below it: last month's figure, the number of open deals, or "Value times probability".
+- Four white panels across the top hold the headline figures, each with a short line of context below it: last month's figure, the number of open deals, or "Value times probability". Each also has a small live graphic: a trend line, mini bars, the open stages as a split bar, and a ring showing expected revenue as a share of the open pipeline.
 - Below them, the charts take the wider left side. Follow-ups and Recent activity share a 372px column on the right, which ends level with the charts.
 - The summary line is built from real figures. With nothing outstanding it says "No overdue follow-ups and no late deals."
-- **Revenue won**: a deep Sea Green line (`#04775A`) over a flat pale Sea Green area. Plain Sea Green is too faint for a thin line on white.
-- **Deals won**: solid Sea Green bars with the count above each.
+- **Revenue won**: the centerpiece. A smooth deep Sea Green curve (`#04775A`) over a Sea Green area that fades towards the bottom. The curve passes through every month's exact figure and never goes beyond the months on either side. The current month is dotted, because it isn't finished. A faint dotted line marks the average of the 11 finished months. Plain Sea Green is too faint for a thin line on white.
+- **Deals won**: rounded Sea Green bars on pale tracks, with the count inside each. The current month is lighter.
 - **Open pipeline**: one horizontal bar per open stage, in its stage color. The full bar is total value and the solid part is expected revenue, with both figures written beside it.
-- **Sales funnel**: centered bars that narrow from New to Won, in stage colors. The stage name is on the left. On the right are its value and its share of the value at New.
-- Charts show exact figures on hover. Each also has a text version for screen readers.
+- **Sales funnel**: one flowing shape that narrows from New on the left to Won on the right, in stage colors. Negotiation uses deep Cerulean so its white figures are readable. Each stage shows its name, its value, its share of the value at New, and the share that moved on to the next stage. Won shows the number of deals instead of a share moved on.
+- Pointing at a month highlights it in both the revenue and deals won charts, and a small card shows the month, revenue, number of deals and the change from the month before. Pointing at a stage in the funnel or the open pipeline fades the others and shows its exact figures.
+- The revenue chart can be read with the left and right arrow keys. Each chart also has a text version for screen readers.
 - The Follow-ups and Recent activity panels each scroll inside themselves when the list is long.
 
 ### Tables
@@ -309,7 +310,7 @@ The server owns every rule in Part 1: stage changes, probabilities, dates, total
 | Pages and addresses | React Router |
 | Loading and saving data | TanStack Query |
 | Tables | TanStack Table |
-| Charts | Recharts |
+| Charts | Recharts for the line and bars; the funnel's shape is drawn for this app |
 | Drag and drop | dnd-kit, which also supports the keyboard |
 | Styling | Tailwind CSS, with the brand colors set up once as named values |
 | Dialogs, menus and pickers | Radix UI |
