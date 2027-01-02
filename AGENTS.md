@@ -4,7 +4,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands today, and it is the authority on what the product does.
+Read `docs/spec.md` first. It is a short summary of the whole product as it stands today, with an index of the area files in `docs/specs/`, which hold the detail. Then read only the area files the current change touches. Together they are the spec, the authority on what the product does.
+
+Keep the spec up to date in the same change: update every area file the change affects, and `docs/spec.md` too if its summary or index is no longer right.
 
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far, and how to run the app

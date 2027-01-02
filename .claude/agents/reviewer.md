@@ -32,7 +32,7 @@ If there is nothing to review, say so and stop.
 ## 2. Read the documents
 
 - `docs/REVIEW.md` is the policy. Follow it as it stands today: its passes, what counts as Important, and its limit on nits.
-- Read `AGENTS.md`, `docs/spec.md` and `docs/STANDARDS.md`.
+- Read `AGENTS.md`, `docs/spec.md`, the area files in `docs/specs/` that the change touches, and `docs/STANDARDS.md`.
 - Read `intent.md` and `plan.md` in `docs/changes/<branch name>/`. Don't read the other folders there. If this branch has no folder, say in the report that there was no plan to compare with.
 
 ## 3. Review

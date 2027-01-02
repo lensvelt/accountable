@@ -2,14 +2,18 @@
 
 Every change is reviewed against this policy before it merges. The reviewer reports its findings and doesn't change any code.
 
+## The spec
+
+The spec is `docs/spec.md`, a summary with an index, and the area files in `docs/specs/`, which hold the detail. Read `docs/spec.md`, then every area file the change touches, including any it should have updated but didn't.
+
 ## Passes
 
 Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The plan is the one in the change's own folder, `docs/changes/<branch name>/`.
-- **Described in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files it touches and the plan say, with nothing missing and nothing extra. The plan is the one in the change's own folder, `docs/changes/<branch name>/`.
+- **Described in the spec:** flag any code that does something the spec doesn't describe. Flag any area file the change affects but leaves out of date, and `docs/spec.md` if its summary or index no longer matches the area files.
 - **Follows STANDARDS.md:** the change keeps to the coding standards in `docs/STANDARDS.md`.
 
 When a change touches the screens, also check these, because each has been missed more than once:

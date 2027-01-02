@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: Checks the running app in the browser with Playwright. Opens each page, takes a screenshot, checks it against the brand skill and docs/spec.md, and reports anything off-brand or broken. Changes no code. Use after changing the screens. The app must already be running.
+description: Checks the running app in the browser with Playwright. Opens each page, takes a screenshot, checks it against the brand skill and the spec (docs/spec.md and docs/specs/), and reports anything off-brand or broken. Changes no code. Use after changing the screens. The app must already be running.
 tools: Read, Grep, Glob, mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_type, mcp__playwright__browser_press_key, mcp__playwright__browser_select_option, mcp__playwright__browser_resize, mcp__playwright__browser_wait_for, mcp__playwright__browser_snapshot, mcp__playwright__browser_find, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_evaluate, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_tabs, mcp__playwright__browser_close
 model: sonnet
 skills:
@@ -19,7 +19,7 @@ You check how Accountable looks and works in the browser, and report what you fi
 
 ## 1. Prepare
 
-1. Read `docs/spec.md`, above all its requirements and its design and color sections. Where the brand skill and the spec differ on an exact value, the spec is more precise. Report a real contradiction.
+1. Read `docs/spec.md`, then `docs/specs/general.md`, `docs/specs/look-and-feel.md` and the area files in `docs/specs/` for the pages you are checking. Where the brand skill and the spec differ on an exact value, the spec is more precise. Report a real contradiction.
 2. Read `.claude/skills/brand/learnings.md`.
 3. Open http://localhost:5173, or the address you were given. If it doesn't open, or isn't Accountable, stop and say that the app needs starting with `npm run dev`.
 4. Set the window to 1440 by 900.

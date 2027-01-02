@@ -38,7 +38,7 @@ The last two of these are in `.claude/hooks/` and switched on in `.claude/settin
 Claude Code has two helpers for this project, in `.claude/agents/`. Both run on Sonnet, and both report without changing any code. Ask for one by name, such as "use the reviewer on this branch".
 
 - **reviewer** checks a branch against `docs/REVIEW.md` and lists its findings by severity. `.claude/hooks/reviewer-read-only.mjs` blocks any command that could change something.
-- **ui-check** opens every page in the browser, in both modes, and compares it with the brand skill and `docs/spec.md`. Start the app first. Its screenshots go in `.playwright-mcp/`, which git ignores. It is told not to change your records, but nothing blocks it from doing so.
+- **ui-check** opens every page in the browser, in both modes, and compares it with the brand skill and the spec. Start the app first. Its screenshots go in `.playwright-mcp/`, which git ignores. It is told not to change your records, but nothing blocks it from doing so.
 
 ## Reset it
 
@@ -53,7 +53,7 @@ Claude Code has two helpers for this project, in `.claude/agents/`. Both run on 
 - **Start, test and reset commands**, and sample data.
 - **One command for every check**: formatting, code quality, types, secrets, and tests covering at least 80% of the lines in the server and in the screens.
 - **Automatic checks**: on every git commit, every Claude Code turn and every push to GitHub, and a guard on `.env`.
-- **Documents ready for future changes**: `docs/spec.md` describes the whole product as it stands, and each change has its own folder in `docs/changes/`.
+- **Documents ready for future changes**: `docs/spec.md` sums up the whole product as it stands, with the detail in one file for each area in `docs/specs/`, and each change has its own folder in `docs/changes/`.
 
 Not included, as agreed: everything under "Not included" in `docs/spec.md`, such as sign-in and hosting.
 

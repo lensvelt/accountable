@@ -13,7 +13,7 @@ unexpected happened or a better approach was found.
 
 - 2027-01-01 - Writing the MVP spec
 - Observation: white on Cerulean (3.96 to 1) and white on Raspberry (3.62 to 1) miss the 4.5 to 1 minimum for normal text. Sea Green, Marigold and Coral are also too faint for thin chart lines on white.
-- Action: for small text use the darker shades in the Color section of `docs/spec.md`, and check contrast by calculation before choosing a pairing.
+- Action: for small text use the darker shades in the Color section of `docs/specs/look-and-feel.md`, and check contrast by calculation before choosing a pairing.
 - Confidence: high
 
 - 2027-01-01 - Building the MVP screens
@@ -28,7 +28,7 @@ unexpected happened or a better approach was found.
 
 - 2027-01-01 - Specifying dark mode
 - Observation: Midnight almost disappears on dark panels, and hover cards, lists and dialogs have no visible edge, because shadows hardly show.
-- Action: in dark mode use the values in the Color section of `docs/spec.md`: Sea Mist in place of Midnight shapes, a lighter surface for anything floating over a panel, and an almost black tint behind dialogs.
+- Action: in dark mode use the values in the Color section of `docs/specs/look-and-feel.md`: Sea Mist in place of Midnight shapes, a lighter surface for anything floating over a panel, and an almost black tint behind dialogs.
 - Confidence: high
 
 - 2027-01-01 - Building dark mode
