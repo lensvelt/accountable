@@ -19,8 +19,9 @@ See also: [deals.md](deals.md) for expected revenue and late deals, [activities.
 
 ```
 +----------+-----------------------------------------------------------+
-| Account- | Dashboard                               Mar 14, 2026  (o) |
-| able     | 3 follow-ups are overdue and 5 deals are late.            |
+| Account- | [ Find an organization, contact or deal ]            (DR) |
+| able     | Dashboard                                    Mar 14, 2026 |
+|          | 3 follow-ups are overdue and 5 deals are late.            |
 |          | [Revenue won] [Deals won] [Open pipeline] [Expected rev.] |
 | Dashboard|                                                           |
 | Organiz. | [ Revenue won by month          ] [ Follow-ups           ]|
@@ -33,7 +34,7 @@ See also: [deals.md](deals.md) for expected revenue and late deals, [activities.
 +----------+-----------------------------------------------------------+
 ```
 
-- Today's date is at the top right, just left of the light and dark mode button, drawn as `(o)` above.
+- Today's date is on the right, level with the title. The top bar above it has the search box and the user menu, drawn as `(DR)`.
 - Four panels across the top hold the headline figures, each with a short line of context below it: last month's figure, the number of open deals, or "Value times probability". Each also has a small live graphic: a trend line of 12 months' revenue, mini bars of the last 8 months' deals, the open stages as a split bar, and a ring showing expected revenue as a share of the open pipeline. Figures of $10 million or more are shortened to fit, and the graphics shrink in windows narrower than about 1,540 pixels.
 - Below them, the charts take the wider left side. Follow-ups and Recent activity share a 372px column on the right, which ends level with the charts.
 - The summary line is built from real figures. With nothing outstanding it says "No overdue follow-ups and no late deals."

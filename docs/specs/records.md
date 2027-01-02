@@ -1,6 +1,6 @@
 # Records, forms and deleting
 
-See also: [deals.md](deals.md) for the rules on stage, probability and close date, and [activities.md](activities.md) for timelines and logging an activity.
+See also: [deals.md](deals.md) for the rules on stage, probability and close date, [activities.md](activities.md) for timelines and logging an activity, and [sign-in.md](sign-in.md) for who added and last changed a record.
 
 ## Records and forms
 
@@ -25,14 +25,14 @@ See also: [deals.md](deals.md) for the rules on stage, probability and close dat
 | | Close date | When closed | Expected date while open, actual date once won or lost |
 | Activity | Type | Yes | Note, Call or Email; starts as Note |
 | | Description | Yes | Up to 5,000 characters |
-| | When it happened | Yes | Starts as now; can't be in the future |
+| | When it happened | Yes | Starts as now, in South African time; can't be in the future |
 | | Follow-up date | | Any date |
 | | Done | | Only applies when there is a follow-up date |
 
 - **R12** Spaces at either end of text are removed. Text that is only spaces counts as blank.
 - **R13** Errors appear beside the field they are about, and say how to fix it. The server makes every check, and reports every wrong field at once.
 - **R14** Names don't have to be unique. Where records with the same name could be confused, lists also show the organization or website. The lists for choosing a record can be searched by these too.
-- **R15** An organization's page shows its details, contacts and deals. A contact's page shows its details, organization, deals and timeline. A deal's page shows its details, organization, main contact and timeline. Linked records are clickable, and each page has Edit and Delete.
+- **R15** An organization's page shows its details, contacts and deals. A contact's page shows its details, organization, deals and timeline. A deal's page shows its details, organization, main contact and timeline. Linked records are clickable, and each page has Edit and Delete. Each page also shows who added the record and who last changed it (R71).
 - **R16** Adding a contact or deal from an organization's page fills in that organization. Adding a deal from a contact's page fills in the contact and their organization.
 - **R61** Closing a form dialog with unsaved changes, or leaving the page while one is open, asks first.
 
@@ -54,6 +54,7 @@ Deleting an organization or contact never changes the dashboard's past figures.
 
 - **Contact and deal**: two columns. The narrower left column has the details and, for a contact, their deals. The wider right column has the activity form, with the timeline below it. Each timeline entry has an icon for its type. Stage changes are smaller and quieter than activities.
 - **Organization**: three columns, for its details, contacts and deals. It has no timeline.
+- On all three, the details end with who added the record and who last changed it.
 - A closed deal's date is called "Date won" or "Date lost". An open deal's is "Expected close date".
 
 ## Forms and dialogs

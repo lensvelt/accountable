@@ -13,15 +13,16 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 - The data lives in Postgres on Supabase, still through SQLAlchemy Core. The tests keep their own SQLite databases.
 - Sign-in uses Supabase Auth with an email and password. The browser holds only the publishable key. The backend checks the token on every request and takes the user from it, never from the request.
 - There's no sign-up page. People are added in Supabase's dashboard.
+- `npm run dev` runs a local copy: sample data in a SQLite file on this computer, signed in as a made-up teammate through the real sign-in screen. It never touches Supabase. `npm start` runs the shared app the way Render does, on the team's data in Supabase, and says so when it starts.
 - The settings live in .env as DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
 - Each organization, contact, deal and activity records who added it and who last changed it.
 - A person's name and initials are worked out from their email: dana.reyes@example.com is "Dana Reyes", DR. The menu also shows the full email. Nobody types in a name.
 - The end-to-end tests and ui-check sign in without anyone's real password and never touch Supabase. CI needs no secrets.
 - Search ignores case and works the same on SQLite and Postgres.
 - "Today" is the date in South Africa (Africa/Johannesburg) for everyone, wherever the app or the person is, so the whole team sees the same late deals, follow-ups and dashboard figures.
-- `npm run seed` still replaces everything with fresh sample data. On Supabase it first warns that the team's shared data will be wiped, and goes ahead only when a word is typed to confirm.
+- `npm run seed` still replaces everything with fresh sample data, in the local copy only. `npm run seed:shared` does the same on Supabase: it first warns that the team's shared data will be wiped, and goes ahead only when a word is typed to confirm.
 - The theme moves from the dark mode button into the menu. System follows the device's setting.
-- Accountable now needs an internet connection, for Supabase. The tests still run without one.
+- The shared app needs an internet connection, for Supabase. The local copy and the tests run without one.
 - The app deploys to Render's free plan as one web service: FastAPI serves the built frontend and the API, migrations run when it starts, and it answers at its onrender.com address. A render.yaml describes it, with the Supabase settings entered in Render, not written in the file.
 - Every unit test, old and new, runs in under a second on this computer, because CI runs on a much slower machine.
 - No new dependencies unless the plan makes the case for one.

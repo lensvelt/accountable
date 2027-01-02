@@ -1,6 +1,6 @@
 # Look and feel
 
-The brand skill, in `.claude/skills/brand/`, is the authority on the brand. This file applies it to the product. The app has a light mode, which is the default, and a dark mode. They differ only in color: layout, type, sizes and movement are the same.
+The brand skill, in `.claude/skills/brand/`, is the authority on the brand. This file applies it to the product. The app has a light mode and a dark mode. The user menu chooses between them, or follows the device ([sign-in.md](sign-in.md)). They differ only in color: layout, type, sizes and movement are the same.
 
 ## Color
 
@@ -8,10 +8,10 @@ The brand skill, in `.claude/skills/brand/`, is the authority on the brand. This
 |---|---|---|
 | Page background | `#F0F4F5` | `#04232E` |
 | Panels, cards, dialogs, inputs | White | Dark teal `#07313E` |
-| Hover cards, lists to choose from, and a pipeline card being dragged | White | `#16404F` |
+| Hover cards, lists to choose from, search results, the user menu, and a pipeline card being dragged | White | `#16404F` |
 | Main text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
 | Secondary text | `#4A6672` | `#A9BBC2` |
-| Main button, active menu item | Sea Green `#06D6A0` with Midnight text | The same |
+| Main button, active sidebar item, the circle behind a person's initials | Sea Green `#06D6A0` with Midnight text | The same |
 | Other buttons | `#E3EAEC` with Midnight text | `#1A4655` with Sea Mist text |
 | Other buttons when pointed at, highlighted choice in a list | Sea Mist `#CDD8DB` for buttons, `#DFF0F6` for choices | `#285567` for buttons, `#204E5F` for choices |
 | Sidebar | Midnight with Sea Mist `#CDD8DB` text | The same |
@@ -60,7 +60,7 @@ In dark mode the shape colors stay the same, except Won:
 - **JetBrains Mono** for money, percentages, counts and dates. Numbers in tables line up on the right.
 - **Instrument Serif** in one place only: the summary line at the top of the dashboard.
 
-All three are bundled with the app, because loading them from Google would need the internet.
+All three are bundled with the app, so that no page has to contact Google.
 
 ## Surfaces and movement
 
@@ -73,10 +73,10 @@ All three are bundled with the app, because loading them from Google would need 
 - Plain business English, short labels, no exclamation marks. US spelling in the app, to match "Organizations" and US dollars.
 - Buttons say what they do: "Add deal", "Save contact", "Delete organization".
 - Money: `$48,000`. Where space is short, such as chart axes: `$48K`, `$1.2M`. Pointing at a headline figure, month or stage shows the full figure.
-- Dates: `Mar 14, 2026`. A date box shows the computer's own format.
+- Dates: `Mar 14, 2026`. A date box shows the computer's own format. Times are South African time.
 - Follow-ups not yet done say "Today", "Tomorrow", "3 days overdue" or the date. These, and Recent activity on the dashboard, leave out this year, such as `Mar 14`. Recent activity shows only the time for today.
 - Empty areas say what belongs there and have the next step close by, such as "No deals in Proposal" under that column's Add deal button.
 
 ## Screens
 
-The dashboard and pipeline follow the chosen mockup, `docs/mockups/mockup-chosen.html`, and its screenshots: `mockup-chosen-dashboard.png`, `mockup-chosen-dashboard-hover.png` and `mockup-chosen-pipeline.png`. The other screens take their style from these two. The mockup shows light mode only. Where a mockup and this spec differ, this spec wins.
+The dashboard and pipeline follow the chosen mockup, `docs/mockups/mockup-chosen.html`, and its screenshots: `mockup-chosen-dashboard.png`, `mockup-chosen-dashboard-hover.png` and `mockup-chosen-pipeline.png`. The other screens take their style from these two. The mockup shows light mode only, and was drawn before the top bar. Where a mockup and this spec differ, this spec wins.

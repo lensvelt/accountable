@@ -1,6 +1,6 @@
 # Tables: Organizations, Contacts and Deals
 
-See also: [records.md](records.md) for the forms and the delete warning, and [deals.md](deals.md) for when a deal is late.
+See also: [search.md](search.md) for the top bar's search box, which finds any record by name, [records.md](records.md) for the forms and the delete warning, and [deals.md](deals.md) for when a deal is late.
 
 ## Requirements
 
@@ -21,4 +21,4 @@ See also: [records.md](records.md) for the forms and the delete warning, and [de
 
 ## Screen
 
-Search on the left, the status filter beside it on Contacts, then the count, and Add on the right. Rows sit in one panel, with headings that stay in view while scrolling. Edit and Delete are icon buttons with names for screen readers and on hover. They are always visible, not only on hover.
+Search on the left, the status filter beside it on Contacts, then the count, and Add on the right. Rows sit in one panel, with headings that stay in view, just below the top bar, while scrolling. Edit and Delete are icon buttons with names for screen readers and on hover. They are always visible, not only on hover.
