@@ -126,8 +126,13 @@ The `multi-user` branch was reviewed against `docs/REVIEW.md`, before any of it 
 
 The ui-check helper then looked at every page in both modes. A long deal name in a contact's timeline was squeezed by the new names beside it, and is fixed. It also found these, which were there before this branch and aren't fixed:
 
-- At 1280 pixels wide, the Contacts table cuts off every email and some job titles, organizations and names. The Deals table cuts off some names, and the end of a few late dates. At 1440, Contacts still cuts off most emails.
+- At 1280 pixels wide, the Contacts table cuts off every email and some job titles, organizations and names. At 1440, Contacts still cuts off most emails.
 - Figures over a billion dollars spill out of their shapes on the dashboard and pipeline at 1280.
 - Pointing at a month in "Deals won by month" fades the other bars' counts until they are hard to read.
+
+A second ui-check, signed in, found that at 1280 the Deals table cut off larger values, late dates and some names, and that words on the pipeline's cards broke in the middle. Those are fixed, and `e2e/narrow-window.spec.ts` checks the figures, dates and card words. It also found these, which aren't fixed:
+
+- On an organization's page, the "contacts" and "deals" headings sit slightly lower than "Details".
+- In timelines, the name and date drop to a second line on some stage changes and not others.
 
 Still to check: page speed with 2,000 records on an idle computer and on Supabase, and the libraries for known security problems.

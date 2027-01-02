@@ -24,7 +24,7 @@ export type Column<Row> = {
   /** For columns that don't sort by what they show, such as stages in pipeline order. */
   sortBy?: (row: Row) => number
   show?: (row: Row) => ReactNode
-  /** A share of the table's width, such as "20%". */
+  /** A share of the table's width, such as "20%", or a fixed width, such as "110px". */
   width: string
 }
 
@@ -302,7 +302,7 @@ function Heading<Row>({ column, numeric, active, descending, onSort }: HeadingPr
       <button
         type="button"
         onClick={onSort}
-        className={`flex w-full items-center gap-1 rounded hover:text-ink ${active ? '' : 'text-muted'} ${numeric ? 'flex-row-reverse' : ''}`}
+        className={`flex w-full items-center gap-1 rounded text-left hover:text-ink ${active ? '' : 'text-muted'} ${numeric ? 'flex-row-reverse' : ''}`}
       >
         {column.heading}
         {active && <Arrow size={14} aria-hidden className="shrink-0" />}

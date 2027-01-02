@@ -10,7 +10,9 @@ export const CardView = memo(function CardView({ card }: { card: Card }) {
     <>
       <div className="grid grid-cols-[minmax(0,1fr)_40px] gap-1">
         <div>
-          <h3 className="text-sm leading-[1.3] font-[600] wrap-anywhere">{card.name}</h3>
+          <h3 className="text-sm leading-[1.3] font-[600] wrap-anywhere max-[1360px]:text-[13px]">
+            {card.name}
+          </h3>
           <p className="text-[12.5px] text-muted wrap-anywhere">{card.organization_name}</p>
         </div>
         <Ring card={card} />

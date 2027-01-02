@@ -161,5 +161,5 @@ None of these are built now.
 | Themes | R65, R73-R74 | `dark-mode.spec.ts` |
 | Contrast, names and labels | R56 | `accessibility.spec.ts`, in both modes |
 | Clean console, nothing outside contacted | R58, R82 | Checked during every browser test |
-| Look, brand and ease of use | R55-R57, Look and feel, Screens | By eye, in a walk-through of every screen in Chrome, in both modes |
+| Look, brand and ease of use | R55-R57, Look and feel, Screens | `narrow-window.spec.ts`, for figures and words cut off or split at 1280 pixels wide. The rest by eye, in a walk-through of every screen in Chrome, in both modes |
 | Working on Postgres, with real sign-in | R3, R66-R72, R75, R79-R80 | By hand, with `npm start` against Supabase |

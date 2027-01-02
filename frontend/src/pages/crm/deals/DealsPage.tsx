@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useDeals } from '../../../api/deals'
 import type { Deal } from '../../../api/types'
@@ -14,29 +14,44 @@ import { LateLabel, StageLabel } from '../shared/labels'
 import { DealForm } from './DealForm'
 import { DeleteDeal } from './DeleteDeal'
 
+/** Names give up width to the figures, so they can take the two lines a row has room for. */
+const TwoLines = ({ children }: { children: ReactNode }) => (
+  <span className="line-clamp-2 leading-tight wrap-break-word whitespace-normal">{children}</span>
+)
+
+// The stage, figures and date are as wide as the longest each can be, so they are never cut off.
 const COLUMNS: Column<Deal>[] = [
   {
     id: 'name',
     heading: 'Name',
-    width: '20%',
+    width: '15%',
     value: (row) => row.name,
     show: (row) => (
-      <Link to={`/deals/${row.id}`} className={textLink}>
-        {row.name}
-      </Link>
+      <TwoLines>
+        <Link to={`/deals/${row.id}`} className={textLink}>
+          {row.name}
+        </Link>
+      </TwoLines>
     ),
   },
   {
     id: 'organization',
     heading: 'Organization',
-    width: '18%',
+    width: '13%',
     value: (row) => row.organization_name,
+    show: (row) => <TwoLines>{row.organization_name}</TwoLines>,
   },
-  { id: 'contact', heading: 'Main contact', width: '14%', value: (row) => row.main_contact_name },
+  {
+    id: 'contact',
+    heading: 'Main contact',
+    width: '11%',
+    value: (row) => row.main_contact_name,
+    show: (row) => <TwoLines>{row.main_contact_name}</TwoLines>,
+  },
   {
     id: 'stage',
     heading: 'Stage',
-    width: '11%',
+    width: '108px',
     value: (row) => row.stage,
     sortBy: (row) => STAGES.indexOf(row.stage),
     show: (row) => <StageLabel stage={row.stage} />,
@@ -44,21 +59,21 @@ const COLUMNS: Column<Deal>[] = [
   {
     id: 'value',
     heading: 'Value',
-    width: '10%',
+    width: '128px',
     value: (row) => row.value,
     show: (row) => money(row.value),
   },
   {
     id: 'probability',
     heading: 'Probability',
-    width: '10%',
+    width: '104px',
     value: (row) => row.probability,
     show: (row) => `${row.probability}%`,
   },
   {
     id: 'close_date',
     heading: 'Close date',
-    width: '17%',
+    width: '178px',
     // Days since 1970, so dates sort and line up as numbers and the search ignores them.
     value: (row) => (row.close_date ? Date.parse(row.close_date) / 86_400_000 : null),
     show: (row) => (

@@ -22,3 +22,5 @@ See also: [search.md](search.md) for the top bar's search box, which finds any r
 ## Screen
 
 Search on the left, the status filter beside it on Contacts, then the count, and Add on the right. Rows sit in one panel, with headings that stay in view, just below the top bar, while scrolling. Edit and Delete are icon buttons with names for screen readers and on hover. They are always visible, not only on hover.
+
+In the Deals table, the stage, value, probability and close date always show in full, down to a window 1280 pixels wide. The deal's name, organization and main contact can take two lines, and anything longer ends in "...".

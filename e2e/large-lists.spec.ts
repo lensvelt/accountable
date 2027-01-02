@@ -35,6 +35,9 @@ test('Back returns to the same place in a list too long to draw at once', async 
   page,
   server,
 }) => {
+  // Adding the records takes a while on a busy computer, as above.
+  test.setTimeout(60_000)
+
   for (let number = 1; number <= 230; number++) {
     await server.post('/api/contacts', { data: { name: `Extra person ${number}` } })
   }

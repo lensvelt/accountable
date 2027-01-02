@@ -45,3 +45,8 @@ unexpected happened or a better approach was found.
 - Observation: at 1280 wide, the Contacts and Deals tables cut off ordinary emails, names and some late dates. The "..." causes no sideways scrolling, so earlier checks had passed it.
 - Action: measure each table cell for hidden text at 1280 and 1440, as well as looking at screenshots.
 - Confidence: high
+
+- 2027-01-02 - Fixing cut-off figures and split words at 1280
+- Observation: Playwright's hidden browser leaves out scrollbars, so pages measured about 15 pixels wider, and pipeline cards 10 wider, than in real Chrome. A layout that just fitted would still have been cut off. Money, dates and stage labels were cut off too, not only names.
+- Action: measure with `ignoreDefaultArgs: ['--hide-scrollbars']`, as `e2e/narrow-window.spec.ts` does. Check every column, and look for words split across lines.
+- Confidence: high

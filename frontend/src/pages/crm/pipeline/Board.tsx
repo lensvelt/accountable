@@ -234,7 +234,7 @@ export function Board({ pipeline, onMove, onAdd, onHold }: BoardProps) {
       </div>
       <DragOverlay dropAnimation={null}>
         {card && !held.byKeyboard && (
-          <div className="rotate-2 cursor-grabbing rounded-card bg-float px-3 py-2.5 shadow-float">
+          <div className="rotate-2 cursor-grabbing rounded-card bg-float px-3 py-2.5 max-[1360px]:px-2.5 shadow-float">
             <CardView card={card} />
           </div>
         )}
