@@ -1,19 +1,19 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Entry } from '../../../api/types'
 import { entry, fakeServer, show } from '../../../test-utils'
 import { ActivityDialog } from './ActivityDialog'
 
-// Made from local times, so these tests pass in any time zone.
-const localMoment = (hour: number, minute: number) =>
-  new Date(2026, 2, 14, hour, minute).toISOString()
+// Times are South African, wherever the computer is.
+beforeEach(() => void vi.stubEnv('TZ', 'America/Los_Angeles'))
+afterEach(() => vi.unstubAllEnvs())
 
 const CALL = entry({
   id: 5,
   type: 'Call',
   description: 'Talked it through',
-  happened_at: localMoment(9, 40),
+  happened_at: '2026-03-14T07:40:00.000Z',
   follow_up_date: '2026-03-20',
 })
 
@@ -29,7 +29,7 @@ const happened = () => screen.getByLabelText(/^When it happened/)
 const followUp = () => screen.getByLabelText('Follow up on')
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Save activity' }))
 
-test('starts with the activity as it is, in local time', () => {
+test('starts with the activity as it is, in South African time', () => {
   open()
   expect(screen.getByRole('dialog')).toHaveAccessibleName('Edit call')
   expect(screen.getByRole('radio', { name: 'Call' })).toBeChecked()
@@ -66,7 +66,7 @@ test.each([
     'a new time is sent as an exact moment',
     happened,
     '2026-03-14T08:15',
-    { happened_at: localMoment(8, 15) },
+    { happened_at: '2026-03-14T06:15:00.000Z' },
   ],
   ['an emptied time goes to the server, which asks for one', happened, '', { happened_at: '' }],
   ['a new follow-up date is sent', followUp, '2026-04-01', { follow_up_date: '2026-04-01' }],

@@ -40,3 +40,8 @@ unexpected happened or a better approach was found.
 - Observation: Brett preferred dark teal `#07313E` panels to black. On teal, the shades chosen for black (`#16323D`, and the label backgrounds) almost vanished.
 - Action: show a picture of a new color scheme before building it. When a panel color changes, recalculate every surface that sits on it, not only the text.
 - Confidence: high
+
+- 2027-01-02 - Checking the screens after adding the top bar
+- Observation: at 1280 wide, the Contacts and Deals tables cut off ordinary emails, names and some late dates. The "..." causes no sideways scrolling, so earlier checks had passed it.
+- Action: measure each table cell for hidden text at 1280 and 1440, as well as looking at screenshots.
+- Confidence: high

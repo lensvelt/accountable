@@ -12,12 +12,12 @@ function Figure() {
   return <Loaded query={query}>{(figure) => <p>Figure: {figure}</p>}</Loaded>
 }
 
-test("a record's page that fails to load still has the button for light and dark mode", async () => {
+test("a record's page that fails to load says why, and can be tried again", async () => {
   fakeServer(() => ({ status: 500, body: { message: 'Something went wrong.' } }))
   show(<DealPage />, '/deals/1')
-  expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible()
+  expect(screen.queryByRole('alert')).toBeNull()
   expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong.')
-  expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible()
 })
 
 test('figures that could not be reloaded are marked as possibly out of date', async () => {

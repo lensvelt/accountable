@@ -1,17 +1,20 @@
 """The sample data: an invented company that sells equipment and software to other companies.
 
 Names and notes are written by hand. Dates are worked out from today with a fixed random seed,
-so the same day always gives the same data. `python -m backend.seed` replaces everything.
+so the same day always gives the same data. `python -m backend.seed` replaces everything in the
+local copy, and `python -m backend.seed --shared` in the team's shared data.
 """
 
+import sys
 from datetime import date, datetime, time, timedelta
 from itertools import cycle, pairwise
 from random import Random
+from typing import Any
 
 from sqlalchemy import Connection
 
 from backend import clock
-from backend.config import Settings
+from backend.config import Settings, SettingsMissing
 from backend.crm.tables import (
     CLOSED_STAGES,
     OPEN_STAGES,
@@ -22,7 +25,10 @@ from backend.crm.tables import (
     deals,
     organizations,
 )
-from backend.db import Database, create_if_new, metadata
+from backend.db import Database, DatabaseProblem, metadata, prepare, read_address
+
+# They can sign in to the local copy: `stand-in/people.json` has the same emails.
+COLLEAGUES = ("nina.hart@example.com", "sam.okoye@example.com", "tessa.vale@example.com")
 
 # Name | industry | notes
 ORGANIZATIONS = """
@@ -301,6 +307,8 @@ class _Calendar:
 
     def __init__(self, random: Random):
         self.random = random
+        # Chosen separately, so that the rest of the data doesn't depend on who added it.
+        self.choose_person = Random(84)
         self.now = clock.now()
         self.today = clock.today()
 
@@ -310,9 +318,12 @@ class _Calendar:
     def moment(self, day: date) -> datetime:
         """A time in the working day, or just before now if that hasn't come yet."""
         working = time(self.random.randint(8, 16), self.random.randint(0, 59))
-        midnight = datetime.combine(day, time()).astimezone()
-        moment = datetime.combine(day, working).astimezone()
+        midnight = datetime.combine(day, time(), clock.ZONE)
+        moment = datetime.combine(day, working, clock.ZONE)
         return max(midnight, min(moment, self.now - timedelta(minutes=self.random.randint(5, 90))))
+
+    def colleague(self) -> str:
+        return self.choose_person.choice(COLLEAGUES)
 
     def won_day(self, months_ago: int) -> date:
         first = clock.month_start(self.today, months_ago)
@@ -330,24 +341,36 @@ def fill(connection: Connection) -> None:
     _add_activities(connection, calendar, people, histories)
 
 
-def _insert(connection: Connection, table, created_at: datetime, **values) -> int:
-    new = table.insert().values(**values, created_at=created_at, updated_at=created_at)
-    return connection.execute(new.returning(table.c.id)).scalar_one()
+def _record(added_at: datetime, added_by: str, **values) -> dict[str, Any]:
+    history = {
+        "created_at": added_at,
+        "created_by": added_by,
+        "updated_at": added_at,
+        "updated_by": added_by,
+    }
+    return {**history, **values}
+
+
+def _insert(connection: Connection, table, rows: list[dict[str, Any]]) -> list[int]:
+    """Adds them all at once, because each trip to a database on the web takes a while."""
+    new = table.insert().returning(table.c.id, sort_by_parameter_order=True)
+    return list(connection.scalars(new, rows))
 
 
 def _add_organizations(connection, calendar) -> dict[str, int]:
-    ids = {}
-    for name, industry, notes in _lines(ORGANIZATIONS):
-        ids[name] = _insert(
-            connection,
-            organizations,
+    rows = [
+        _record(
             calendar.moment(calendar.ago(calendar.random.randint(430, 700))),
+            calendar.colleague(),
             name=name,
             website=f"https://{_web_name(name)}.example.com",
             industry=industry,
             notes=notes or None,
         )
-    return ids
+        for name, industry, notes in _lines(ORGANIZATIONS)
+    ]
+    ids = _insert(connection, organizations, rows)
+    return {row["name"]: new_id for row, new_id in zip(rows, ids, strict=True)}
 
 
 def _web_name(organization: str) -> str:
@@ -355,37 +378,41 @@ def _web_name(organization: str) -> str:
 
 
 def _add_contacts(connection, calendar, organization_ids) -> dict[str, dict]:
-    people = {}
-    for organization, name, job_title, status, phone in _lines(CONTACTS):
-        email = f"{name.lower().replace(' ', '.')}@{_web_name(organization)}.example.com"
-        contact_id = _insert(
-            connection,
-            contacts,
+    rows = [
+        _record(
             calendar.moment(calendar.ago(calendar.random.randint(400, 425))),
+            calendar.colleague(),
             name=name,
-            email=email,
+            email=f"{name.lower().replace(' ', '.')}@{_web_name(organization)}.example.com",
             phone=f"(312) 555-01{phone}" if phone else None,
             job_title=job_title,
             organization_id=organization_ids[organization],
             status=status,
         )
-        people[name] = {"id": contact_id, "organization_id": organization_ids[organization]}
-    return people
+        for organization, name, job_title, status, phone in _lines(CONTACTS)
+    ]
+    ids = _insert(connection, contacts, rows)
+    return {
+        row["name"]: {"id": new_id, "organization_id": row["organization_id"]}
+        for row, new_id in zip(rows, ids, strict=True)
+    }
 
 
 def _add_deals(connection, calendar, people) -> dict[str, dict]:
     """Adds each deal with the stage changes that took it where it is."""
     random = calendar.random
-    histories = {}
+    rows = []
+    paths = []
 
     def add(name, person, value, path, entered, place, probability=None, close_date=None):
         """`path` is the stages it has been in, and `entered` the day it reached each one."""
         stage = path[-1]
         moments = [calendar.moment(day) for day in entered]
-        deal_id = _insert(
-            connection,
-            deals,
+        # Each deal is looked after by the one person who added it.
+        owner = calendar.colleague()
+        row = _record(
             moments[0],
+            owner,
             name=name,
             main_contact_id=people[person]["id"],
             organization_id=people[person]["organization_id"],
@@ -396,18 +423,10 @@ def _add_deals(connection, calendar, people) -> dict[str, dict]:
             close_date=close_date,
             position=place,
         )
-        for (before, after), moment in zip(pairwise(path), moments[1:], strict=True):
-            _insert(
-                connection,
-                activities,
-                moment,
-                type=STAGE_CHANGE,
-                deal_id=deal_id,
-                from_stage=before,
-                to_stage=after,
-                happened_at=moment,
-            )
-        histories[name] = {"id": deal_id, "stages": list(zip(path, entered, strict=True))}
+        # Its latest move is the last time it was changed.
+        row["updated_at"] = moments[-1]
+        rows.append(row)
+        paths.append((path, entered, moments))
 
     def steps_back(last_day: date, count: int, shortest: int, longest: int) -> list[date]:
         """The days each stage was reached, working back from the last."""
@@ -442,18 +461,39 @@ def _add_deals(connection, calendar, people) -> dict[str, dict]:
         days = steps_back(closed, len(path), 5, 18)
         add(name, person, value, path, days, place, close_date=closed)
 
+    ids = _insert(connection, deals, rows)
+    moves = []
+    histories = {}
+    for deal_id, row, (path, entered, moments) in zip(ids, rows, paths, strict=True):
+        histories[row["name"]] = {"id": deal_id, "stages": list(zip(path, entered, strict=True))}
+        moves += [
+            _record(
+                moment,
+                row["created_by"],
+                type=STAGE_CHANGE,
+                deal_id=deal_id,
+                from_stage=before,
+                to_stage=after,
+                happened_at=moment,
+            )
+            for (before, after), moment in zip(pairwise(path), moments[1:], strict=True)
+        ]
+    connection.execute(activities.insert(), moves)
     return histories
 
 
 def _add_activities(connection, calendar, people, histories) -> None:
     random = calendar.random
 
+    rows = []
+
     def log(day, kind, description, **values):
         moment = calendar.moment(day)
+        # Every row sent together needs the same columns.
+        blanks = {"contact_id": None, "deal_id": None, "follow_up_date": None, "done": False}
         values = {"type": kind, "description": description, "happened_at": moment, **values}
-        _insert(connection, activities, moment, **values)
+        rows.append(_record(moment, calendar.colleague(), **blanks | values))
 
-    logged = 0
     for about, kind, description, due in _lines(FOLLOW_UPS):
         if about in histories:
             owner = {"deal_id": histories[about]["id"]}
@@ -466,7 +506,6 @@ def _add_activities(connection, calendar, people, histories) -> None:
         days = max(0, min(6, (latest - first_day).days))
         day = latest - timedelta(days=random.randint(0, days))
         log(day, kind, description, follow_up_date=calendar.ago(-int(due)), **owner)
-        logged += 1
 
     notes = {}
     for stage, listed in DEAL_NOTES.items():
@@ -486,7 +525,9 @@ def _add_activities(connection, calendar, people, histories) -> None:
     visits.sort(key=lambda visit: (not visit[0], visit[1]))
 
     about_contacts = [*_lines(CONTACT_NOTES) * 2]
-    for _, _, deal_id, stage, start, end in visits[: ACTIVITY_COUNT - logged - len(about_contacts)]:
+    for _, _, deal_id, stage, start, end in visits[
+        : ACTIVITY_COUNT - len(rows) - len(about_contacts)
+    ]:
         kind, description = next(notes[stage])
         soonest = 0 if stage in CLOSED_STAGES else min(1, (end - start).days)
         day = start + timedelta(days=random.randint(soonest, min(12, (end - start).days)))
@@ -498,11 +539,12 @@ def _add_activities(connection, calendar, people, histories) -> None:
     chosen = random.sample(list(people.values()), len(about_contacts))
     for person, (kind, description) in zip(chosen, about_contacts, strict=True):
         log(calendar.ago(random.randint(1, 240)), kind, description, contact_id=person["id"])
+    connection.execute(activities.insert(), rows)
 
 
 def reset(url: str) -> None:
     """Replaces everything in one step, so the app can stay open while it happens."""
-    if create_if_new(url, fill):
+    if prepare(url, fill):
         return
     database = Database(url)
     with database.write() as connection:
@@ -512,6 +554,41 @@ def reset(url: str) -> None:
     database.engine.dispose()
 
 
-if __name__ == "__main__":
-    reset(Settings().database_url)
+def reset_local(url: str) -> None:
+    if read_address(url).get_backend_name() != "sqlite":
+        sys.exit("npm run seed is only for the local copy, which keeps its data in a SQLite file.")
+    reset(url)
     print("Finished. Accountable now holds fresh sample data. Refresh any page that is open.")
+
+
+def reset_shared(url: str) -> None:
+    address = read_address(url).render_as_string(hide_password=True)
+    print(
+        "This wipes the whole team's shared data, and puts sample data in its place:\n"
+        f"  {address}\n"
+        "Everything anyone has added or changed will be lost. Accounts are left alone."
+    )
+    try:
+        typed = input("Type wipe to go ahead, or anything else to stop: ")
+    except EOFError:
+        typed = ""
+    if typed.strip() != "wipe":
+        sys.exit("Stopped. Nothing has changed.")
+    print("Wiping the shared data...", flush=True)
+    reset(url)
+    print("Finished. The team's shared data is now fresh sample data.")
+
+
+def main() -> None:
+    try:
+        url = Settings.from_environment().database_url
+        if "--shared" in sys.argv:
+            reset_shared(url)
+        else:
+            reset_local(url)
+    except (SettingsMissing, DatabaseProblem) as problem:
+        sys.exit(str(problem))
+
+
+if __name__ == "__main__":
+    main()

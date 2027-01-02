@@ -3,13 +3,13 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from backend.crm import records
 from backend.crm.activities import activity_impact
 from backend.crm.deals import OrganizationId, deal_list
 from backend.crm.tables import STATUSES, activities, contacts, deals, organizations
-from backend.db import Db
+from backend.db import Db, alphabetical
 from backend.fields import (
     Email,
     FieldErrors,
@@ -18,6 +18,7 @@ from backend.fields import (
     optional_text,
     required_text,
 )
+from backend.sign_in import SignedIn
 
 router = APIRouter(prefix="/api/contacts")
 
@@ -41,7 +42,7 @@ def contact_list():
     return (
         select(contacts, organizations.c.name.label("organization_name"))
         .outerjoin(organizations, organizations.c.id == contacts.c.organization_id)
-        .order_by(func.lower(contacts.c.name), contacts.c.id)
+        .order_by(alphabetical(contacts.c.name), contacts.c.id)
     )
 
 
@@ -64,11 +65,11 @@ def list_contacts(db: Db) -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=201)
-def add_contact(body: NewContact, db: Db) -> dict[str, Any]:
+def add_contact(body: NewContact, db: Db, person: SignedIn) -> dict[str, Any]:
     values = body.model_dump()
     with db.write() as connection:
         _check_organization(connection, values)
-        return _view(connection, records.add(connection, contacts, values))
+        return _view(connection, records.add(connection, contacts, values, person))
 
 
 @router.get("/{contact_id}")
@@ -78,12 +79,12 @@ def view_contact(contact_id: int, db: Db) -> dict[str, Any]:
 
 
 @router.patch("/{contact_id}")
-def edit_contact(contact_id: int, body: ContactChanges, db: Db) -> dict[str, Any]:
+def edit_contact(contact_id: int, body: ContactChanges, db: Db, person: SignedIn) -> dict[str, Any]:
     values = body.sent()
     with db.write() as connection:
         records.require(connection, contacts, contact_id)
         _check_organization(connection, values)
-        records.change(connection, contacts, contact_id, values)
+        records.change(connection, contacts, contact_id, values, person)
         return _view(connection, contact_id)
 
 

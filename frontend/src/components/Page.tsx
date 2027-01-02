@@ -1,7 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ModeToggle } from './ModeToggle'
 
 type PageProps = {
   title: string
@@ -9,7 +8,7 @@ type PageProps = {
   summary?: ReactNode
   /** The list this page belongs to, with a way back to it. */
   parent?: { to: string; label: string }
-  /** The page's main buttons, shown on the right beside the one for light and dark mode. */
+  /** The page's main buttons, shown on the right. */
   action?: ReactNode
   className?: string
   children?: ReactNode
@@ -35,10 +34,7 @@ export function Page({ title, summary, parent, action, className, children }: Pa
           </h1>
           {/* As tall as the title's first line. The buttons are taller, and rise above it. */}
           <div className="flex h-[33.6px] shrink-0 items-end">
-            <div className="flex items-center gap-2">
-              {action}
-              <ModeToggle />
-            </div>
+            <div className="flex items-center gap-2">{action}</div>
           </div>
         </div>
         {summary}

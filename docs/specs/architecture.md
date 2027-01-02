@@ -31,6 +31,7 @@ The server owns every rule in the requirements: stage changes, probabilities, da
 | Checking sign-in tokens | PyJWT, with cryptography |
 | Connecting to Postgres | psycopg |
 | Creating and changing the tables | Alembic |
+| Knowing South Africa's time zone on any computer | tzdata, because Windows has no list that Python can read |
 | Starting both halves together | concurrently |
 | Accessibility checks in the browser tests | axe |
 
@@ -39,11 +40,12 @@ The server owns every rule in the requirements: stage changes, probabilities, da
 ```
 backend/
   app.py          creates the app, and turns errors into replies
-  config.py       the settings, from .env or the environment
+  config.py       the settings, from the environment
   sign_in.py      checks the token, and works out the person's name and initials
   db.py           database connection and first-time creation
   migrations/     each change to the tables, in order
   clock.py        decides today's date, in South Africa
+  screens.py      hands out the built screens
   fields.py       general checks, such as web address and email
   crm/            sales: its tables, organizations, contacts, deals, pipeline,
                   activities, timelines, dashboard and search
@@ -122,7 +124,9 @@ Every table also has `created_at`, `created_by`, `updated_at` and `updated_by`.
 - `npm run dev` is the one command. If the libraries are missing or out of date it installs them first, which needs the internet. It then starts both halves and prints the address to open, `http://localhost:5173`. The server uses port 8000. This is the local copy: it ignores `.env` and never contacts Supabase. It prints the made-up emails and password to sign in with. The ui-check helper uses it.
 - `npm start` runs the shared app as Render does, with the settings in `.env`: it builds the screens, then the server hands them out with the API from one address, `http://localhost:8000`. It says that this is the team's shared data. It uses the same port as the local copy's server, so only one of the two runs at a time.
 - If Node.js, uv, a free port or, for `npm start`, a setting is missing, the command stops and says plainly what to do.
-- `ACCOUNTABLE_API_PORT` and `ACCOUNTABLE_WEB_PORT` replace the usual ports, so the tests can run beside the app.
+- The server reads its settings only from its environment, never from `.env`. The commands put them there: `npm start` and `npm run seed:shared` read `.env`, and `npm run dev` and `npm run seed` always use the local copy's own.
+- The stand-in for Supabase Auth uses port 8003, and keeps its key beside the local copy's database.
+- `ACCOUNTABLE_API_PORT`, `ACCOUNTABLE_WEB_PORT` and `ACCOUNTABLE_SIGN_IN_PORT` replace the usual ports, and `ACCOUNTABLE_DATA_FOLDER` the local copy's `data` folder, so the tests can run beside the app.
 - The local copy's database is `data/local.db`, created on first start. `data/accountable.db`, which held the data before sign-in, is no longer used, and is left as it is.
 
 ### Ready for later

@@ -77,10 +77,15 @@ test('a new organization is saved, then listed', async () => {
   await rows()
   await click('Add organization')
   const form = within(screen.getByRole('dialog', { name: 'Add organization' }))
-  await userEvent.type(form.getByLabelText(/^Name/), 'Zenith Labs')
-  await userEvent.type(form.getByLabelText('Website'), 'zenith.example.com')
-  await userEvent.type(form.getByLabelText('Industry'), 'Science')
-  await userEvent.type(form.getByLabelText('Notes'), 'Met at a fair')
+  // Pasted, because typing each letter takes the computer a second.
+  const fill = async (label: string | RegExp, text: string) => {
+    form.getByLabelText(label).focus()
+    await userEvent.paste(text)
+  }
+  await fill(/^Name/, 'Zenith Labs')
+  await fill('Website', 'zenith.example.com')
+  await fill('Industry', 'Science')
+  await fill('Notes', 'Met at a fair')
 
   replies['GET /organizations'] = { body: [NORTHWIND, added] }
   await userEvent.click(form.getByRole('button', { name: 'Save organization' }))

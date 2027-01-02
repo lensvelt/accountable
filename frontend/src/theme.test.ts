@@ -50,7 +50,7 @@ const PAIRINGS: Record<string, string[]> = {
   negotiation: ['white'],
   lost: ['white'],
   midnight: ['white', 'mist'],
-  // The main button, the active menu item, pipeline headings, and figures inside the charts.
+  // The main button, a person's initials, the active menu item, pipeline headings, and figures inside the charts.
   sea: ['midnight'],
   'sea-hover': ['midnight'],
   marigold: ['midnight'],
@@ -89,8 +89,10 @@ describe.each(Object.entries(MODES))('in %s mode', (_, colors) => {
   })
 
   test('the focus ring and input outlines stand out from what is around them', () => {
-    for (const behind of ['page', 'panel']) {
+    for (const behind of ['page', 'panel', 'float', 'choice']) {
       expect(contrast(color('link'), color(behind))).toBeGreaterThanOrEqual(3)
+    }
+    for (const behind of ['page', 'panel']) {
       expect(contrast(color('outline'), color(behind))).toBeGreaterThanOrEqual(3)
     }
   })

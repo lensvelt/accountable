@@ -20,6 +20,7 @@ from backend.crm.tables import (
 )
 from backend.db import Db
 from backend.fields import FieldErrors, Form, choice, whole_number
+from backend.sign_in import Person, SignedIn
 
 router = APIRouter(prefix="/api")
 
@@ -65,11 +66,12 @@ def apply_deal_rules(
     return values, {"type": STAGE_CHANGE, "from_stage": current["stage"], "to_stage": stage}
 
 
-def record_stage_change(connection: Connection, deal_id: int, entry: dict[str, Any] | None) -> None:
+def record_stage_change(
+    connection: Connection, deal_id: int, entry: dict[str, Any] | None, person: Person
+) -> None:
     if entry:
-        records.add(
-            connection, activities, {**entry, "deal_id": deal_id, "happened_at": clock.now()}
-        )
+        values = {**entry, "deal_id": deal_id, "happened_at": clock.now()}
+        records.add(connection, activities, values, person)
 
 
 def top_position(connection: Connection, stage: str) -> int:
@@ -146,14 +148,14 @@ def view_pipeline(db: Db) -> dict[str, Any]:
 
 
 @router.post("/deals/{deal_id}/move")
-def move_deal(deal_id: int, body: Move, db: Db) -> dict[str, Any]:
+def move_deal(deal_id: int, body: Move, db: Db, person: SignedIn) -> dict[str, Any]:
     """`place` counts from 0 at the top, after the card has been lifted out of its column."""
     with db.write() as connection:
         deal = records.require(connection, deals, deal_id)
         if body.stage != deal["stage"]:
             values, entry = apply_deal_rules(deal, {"stage": body.stage}, clock.today())
-            records.change(connection, deals, deal_id, values)
-            record_stage_change(connection, deal_id, entry)
+            records.change(connection, deals, deal_id, values, person)
+            record_stage_change(connection, deal_id, entry, person)
             _renumber(connection, _column_order(connection, deal["stage"], without=deal_id))
         order = _column_order(connection, body.stage, without=deal_id)
         order.insert(body.place, deal_id)

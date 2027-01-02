@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { vi } from 'vitest'
-import type { Contact, Deal, Entry, Organization } from './api/types'
+import type { Contact, Deal, Entry, History, Organization } from './api/types'
 import { ToastProvider } from './components/Toast'
 
 export type Call = { method: string; address: string; body: unknown }
@@ -28,8 +28,16 @@ export function fakeServer(answer: (call: Call) => Reply) {
 /** Sets the page's mode as opening it in a browser does, with the script in `index.html`. */
 export function openPage() {
   delete document.documentElement.dataset.mode
+  delete document.documentElement.dataset.theme
   const [, script] = readFileSync('index.html', 'utf8').match(/<script>(.*?)<\/script>/s)!
   new Function(script)()
+}
+
+/** Sets the device to light or dark, as changing its settings does. */
+export function setDevice(mode: 'light' | 'dark') {
+  const device = window.matchMedia('(prefers-color-scheme: dark)')
+  Object.assign(device, { matches: mode === 'dark' })
+  device.dispatchEvent(new Event('change'))
 }
 
 /** Shows something at an address, with everything the real app puts around it. */
@@ -46,7 +54,15 @@ export function show(element: ReactNode, address = '/') {
   return { ...view, router, client }
 }
 
+const HISTORY: History = {
+  created_at: '2026-03-14T08:00:00Z',
+  created_by_name: 'Nina Hart',
+  updated_at: '2026-03-14T08:00:00Z',
+  updated_by_name: null,
+}
+
 export const organization = (fields: Partial<Organization> = {}): Organization => ({
+  ...HISTORY,
   id: 1,
   name: 'Northwind Supply',
   website: null,
@@ -59,6 +75,7 @@ export const organization = (fields: Partial<Organization> = {}): Organization =
 })
 
 export const contact = (fields: Partial<Contact> = {}): Contact => ({
+  ...HISTORY,
   id: 1,
   name: 'Dana Reyes',
   email: null,
@@ -71,6 +88,7 @@ export const contact = (fields: Partial<Contact> = {}): Contact => ({
 })
 
 export const deal = (fields: Partial<Deal> = {}): Deal => ({
+  ...HISTORY,
   id: 1,
   name: 'Warehouse refit',
   organization_id: 1,
@@ -86,6 +104,7 @@ export const deal = (fields: Partial<Deal> = {}): Deal => ({
 })
 
 export const entry = (fields: Partial<Entry> = {}): Entry => ({
+  ...HISTORY,
   id: 1,
   type: 'Call',
   description: 'Talked it through',

@@ -19,6 +19,7 @@ from backend.fields import (
     record_id,
     required_text,
 )
+from backend.sign_in import SignedIn
 
 router = APIRouter(prefix="/api/activities")
 
@@ -72,7 +73,7 @@ def _require_editable(connection, activity_id: int):
 
 
 @router.post("", status_code=201)
-def add_activity(body: NewActivity, db: Db) -> dict[str, Any]:
+def add_activity(body: NewActivity, db: Db, person: SignedIn) -> dict[str, Any]:
     values = {"type": body.type, "happened_at": clock.now(), **body.sent()}
     _check_time(values)
     if values.get("done") and not values.get("follow_up_date"):
@@ -84,11 +85,13 @@ def add_activity(body: NewActivity, db: Db) -> dict[str, Any]:
             records.require(connection, contacts, body.contact_id)
         elif body.deal_id is not None:
             records.require(connection, deals, body.deal_id)
-        return _view(connection, records.add(connection, activities, values))
+        return _view(connection, records.add(connection, activities, values, person))
 
 
 @router.patch("/{activity_id}")
-def edit_activity(activity_id: int, body: ActivityChanges, db: Db) -> dict[str, Any]:
+def edit_activity(
+    activity_id: int, body: ActivityChanges, db: Db, person: SignedIn
+) -> dict[str, Any]:
     values = body.sent()
     _check_time(values)
     with db.write() as connection:
@@ -97,7 +100,7 @@ def edit_activity(activity_id: int, body: ActivityChanges, db: Db) -> dict[str, 
             if values.get("done") and "follow_up_date" not in values:
                 raise FieldErrors(done="Add a follow-up date first.")
             values["done"] = False
-        records.change(connection, activities, activity_id, values)
+        records.change(connection, activities, activity_id, values, person)
         return _view(connection, activity_id)
 
 

@@ -79,7 +79,7 @@ test('a server that has stopped is explained', async () => {
   })
   await userEvent.type(screen.getByLabelText(/^Name/), '!')
   await save()
-  expect(await screen.findByRole('alert')).toHaveTextContent("server isn't answering")
+  expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach Accountable.")
 })
 
 test('closing asks only if something would be lost', async () => {

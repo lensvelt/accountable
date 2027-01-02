@@ -145,6 +145,11 @@
     color-scheme: light;
   }
 
+  /* A jump to a field or a row stops below the top bar and a table's headings. */
+  html {
+    scroll-padding-top: 7.5rem;
+  }
+
   body {
     background: var(--color-page);
     color: var(--color-ink);

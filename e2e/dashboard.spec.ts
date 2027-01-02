@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 import { daysFromNow, expect, startFresh, test } from './fixtures'
 
 startFresh()
@@ -17,8 +17,8 @@ const shortName = (month: string) => month.replace(/^(\w{3})\w*/, '$1')
 
 const dollars = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`
 const sum = (deals: DealRecord[]) => deals.reduce((total, { value }) => total + value, 0)
-const allDeals = async (page: Page): Promise<DealRecord[]> =>
-  (await page.request.get('/api/deals')).json()
+const allDeals = async (server: APIRequestContext): Promise<DealRecord[]> =>
+  (await server.get('/api/deals')).json()
 
 const tile = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 const figure = (page: Page, name: string) => tile(page, name).getByTestId('figure')
@@ -36,8 +36,8 @@ async function textVersion(page: Page, caption: string) {
     )
 }
 
-test('every figure equals what the deals add up to', async ({ page }) => {
-  const deals = await allDeals(page)
+test('every figure equals what the deals add up to', async ({ page, server }) => {
+  const deals = await allDeals(server)
   const won = deals.filter(({ stage }) => stage === 'Won')
   const open = deals.filter(({ stage }) => stage !== 'Won' && stage !== 'Lost')
   const thisMonth = won.filter((deal) => deal.close_date!.startsWith(daysFromNow(0).slice(0, 7)))
@@ -134,8 +134,8 @@ test('the revenue chart can be read with the arrow keys', async ({ page }) => {
   await expect(card(page)).toHaveCount(0)
 })
 
-test('winning a deal raises revenue by its value', async ({ page }) => {
-  const deals = await allDeals(page)
+test('winning a deal raises revenue by its value', async ({ page, server }) => {
+  const deals = await allDeals(server)
   const deal = deals.find(({ name }) => name === 'Claims reporting')!
   await page.goto('/')
   await expect(figure(page, 'Deals won this month')).toHaveText(/^[1-9]/)

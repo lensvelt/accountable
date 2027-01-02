@@ -11,3 +11,5 @@ Run this at Deploy, after the review fixes and before the merge.
 
 - **Dark mode:** `npm run check` was left running in the background when Claude Code finished its turn. The hook then started `npm run check:quick`, and the two clashed over the coverage folder. Waiting for the check before finishing the turn avoids it.
 - **Dark mode:** the browser tests were split between five copies of the app instead of three. One timed out, and it was no faster.
+- **Multi-user:** `npm run check` was the first to run the accessibility tests on a new button, and nearly every page failed over it. Run `accessibility.spec.ts` as soon as something new appears on every page.
+- **Multi-user:** libraries were added while the app was open in another terminal, and Windows stopped the install halfway. Ask for the app to be closed before adding a library.

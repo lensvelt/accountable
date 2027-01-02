@@ -21,6 +21,15 @@ test('stage changes have no Edit or Delete', () => {
   expect(within(move).queryByRole('button')).toBeNull()
 })
 
+test('each entry names who added it, beside the time in South Africa', () => {
+  const moved = { ...MOVE, created_by_name: 'Sam Okoye' }
+  show(<Timeline entries={[entry({ happened_at: '2026-03-14T22:30:00Z' }), moved]} />)
+  const [activity, move] = screen.getAllByRole('listitem')
+  expect(within(activity).getByText('Nina Hart')).toBeVisible()
+  expect(activity).toHaveTextContent('Mar 15, 2026, 12:30 AM')
+  expect(within(move).getByText('Sam Okoye')).toBeVisible()
+})
+
 test("on a contact's page, entries name and link to their deal", () => {
   show(<Timeline entries={[MOVE, entry({ deal_id: 8, deal_name: 'Lab audit' })]} nameDeals />)
   expect(screen.getByRole('link', { name: 'Warehouse refit' })).toHaveAttribute('href', '/deals/7')

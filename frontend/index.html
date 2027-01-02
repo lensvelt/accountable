@@ -8,7 +8,12 @@
       // Runs before anything is drawn, so a page never opens in the wrong mode.
       // src/lib/mode.ts stores the choice under the same name.
       try {
-        if (localStorage.getItem('accountable-mode') === 'dark') {
+        const theme = localStorage.getItem('accountable-mode')
+        const isDeviceDark = matchMedia('(prefers-color-scheme: dark)').matches
+        if (theme === 'dark' || theme === 'system') {
+          document.documentElement.dataset.theme = theme
+        }
+        if (theme === 'dark' || (theme === 'system' && isDeviceDark)) {
           document.documentElement.dataset.mode = 'dark'
         }
       } catch {

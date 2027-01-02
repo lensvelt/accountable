@@ -2,7 +2,15 @@ export type Stage = 'New' | 'Qualified' | 'Proposal' | 'Negotiation' | 'Won' | '
 export type Status = 'Lead' | 'Qualified' | 'Customer'
 export type ActivityType = 'Note' | 'Call' | 'Email'
 
-export type Organization = {
+/** Who added something and who last changed it. The last is blank until someone does. */
+export type History = {
+  created_at: string
+  created_by_name: string
+  updated_at: string
+  updated_by_name: string | null
+}
+
+export type Organization = History & {
   id: number
   name: string
   website: string | null
@@ -13,7 +21,7 @@ export type Organization = {
   open_value: number
 }
 
-export type Contact = {
+export type Contact = History & {
   id: number
   name: string
   email: string | null
@@ -24,7 +32,7 @@ export type Contact = {
   status: Status
 }
 
-export type Deal = {
+export type Deal = History & {
   id: number
   name: string
   organization_id: number | null
@@ -42,7 +50,7 @@ export type OrganizationPage = Organization & { contacts: Contact[]; deals: Deal
 export type ContactPage = Contact & { deals: Deal[] }
 
 /** An activity or a change of stage, as shown in timelines and on the dashboard. */
-export type Entry = {
+export type Entry = History & {
   id: number
   type: ActivityType | 'stage_change'
   description: string

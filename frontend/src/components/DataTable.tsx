@@ -214,7 +214,7 @@ export function DataTable<Row extends { id: number; name: string }>(props: DataT
             className="w-full table-fixed border-separate border-spacing-0"
             aria-rowcount={found.length + 1}
           >
-            <thead className="sticky top-0 z-10">
+            <thead className="sticky top-16 z-10">
               <tr>
                 {columns.map((column) => (
                   <Heading

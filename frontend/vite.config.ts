@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { browserSettings } from './src/lib/browserSettings.ts'
 
 const apiPort = process.env.ACCOUNTABLE_API_PORT ?? '8000'
 const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173)
@@ -14,13 +15,14 @@ const agent = new Agent({ keepAlive: true, timeout: 2000 })
 
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
+  define: mode === 'test' ? {} : browserSettings(process.env),
   logLevel: 'warn',
   // One each, so the tests can run their own copy while the app is open.
   cacheDir: `../node_modules/.vite/${webPort}`,
   server: {
-    // Open to this computer only, because there is no sign-in.
+    // Open to this computer only, as the server is.
     host: '127.0.0.1',
     port: webPort,
     strictPort: true,
@@ -33,6 +35,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    env: { SUPABASE_URL: 'http://sign-in.test', SUPABASE_PUBLISHABLE_KEY: 'test' },
     setupFiles: './src/test-setup.ts',
     // Only to stop a test that hangs. Every core is busy, so a sound one can take a few seconds.
     testTimeout: 15_000,
@@ -44,4 +47,4 @@ export default defineConfig({
       thresholds: { lines: 80 },
     },
   },
-})
+}))

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   formatDate,
   formatDue,
@@ -6,14 +6,16 @@ import {
   formatMoment,
   formatMonth,
   formatRecent,
-  fromLocalInput,
+  formatMomentsDate,
+  fromTimeBox,
   isoDate,
   money,
   moneyFromCents,
   plural,
   readNumber,
   shortMoney,
-  toLocalInput,
+  today,
+  toTimeBox,
 } from './format'
 
 test.each([
@@ -73,23 +75,45 @@ describe('dates', () => {
     expect(formatDue('2026-03-09', '2026-03-07')).toBe('Mar 9')
     expect(formatDue('2027-01-01', '2026-12-31')).toBe('Tomorrow')
   })
-
-  test('moments use this computer’s own time', () => {
-    const moment = new Date(2026, 2, 14, 9, 40).toISOString()
-    expect(formatMoment(moment)).toBe('Mar 14, 2026, 9:40 AM')
-    expect(formatRecent(moment, '2026-03-14')).toBe('9:40 AM')
-    expect(formatRecent(moment, '2026-03-15')).toBe('Mar 14')
-    expect(formatRecent(moment, '2027-01-01')).toBe('Mar 14, 2026')
-    expect(isoDate(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31')
-  })
-
-  test('a date and time box gives back the moment it was given', () => {
-    const moment = new Date(2026, 2, 14, 9, 5)
-    expect(toLocalInput(moment)).toBe('2026-03-14T09:05')
-    expect(fromLocalInput('2026-03-14T09:05')).toBe(moment.toISOString())
-    expect(fromLocalInput('')).toBeNull()
-  })
 })
+
+describe.each(['UTC', 'America/Los_Angeles', 'Pacific/Auckland'])(
+  'on a computer set to %s',
+  (zone) => {
+    test('times are South African', () => {
+      vi.stubEnv('TZ', zone)
+      // Shows that the computer's own time zone really is another one.
+      expect(new Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(zone)
+
+      const moment = '2026-03-14T07:40:00Z'
+      expect(formatMoment(moment)).toBe('Mar 14, 2026, 9:40 AM')
+      expect(formatMomentsDate('2026-03-14T22:00:00Z')).toBe('Mar 15, 2026')
+      expect(formatRecent(moment, '2026-03-14')).toBe('9:40 AM')
+      expect(formatRecent(moment, '2026-03-15')).toBe('Mar 14')
+      expect(formatRecent(moment, '2027-01-01')).toBe('Mar 14, 2026')
+      expect(isoDate(new Date('2026-12-31T21:59:59Z'))).toBe('2026-12-31')
+      expect(isoDate(new Date('2026-12-31T22:00:00Z'))).toBe('2027-01-01')
+    })
+
+    test('the day changes at midnight in South Africa', () => {
+      vi.stubEnv('TZ', zone)
+      vi.useFakeTimers({ now: new Date('2026-03-14T21:59:59Z') })
+      expect(today()).toBe('2026-03-14')
+      vi.setSystemTime(new Date('2026-03-14T22:00:00Z'))
+      expect(today()).toBe('2026-03-15')
+    })
+
+    test('a date and time box holds South African time', () => {
+      vi.stubEnv('TZ', zone)
+      const moment = new Date('2026-03-14T07:05:00Z')
+      expect(toTimeBox(moment)).toBe('2026-03-14T09:05')
+      expect(fromTimeBox('2026-03-14T09:05')).toBe(moment.toISOString())
+      expect(fromTimeBox('')).toBeNull()
+    })
+  },
+)
+
+afterEach(() => vi.unstubAllEnvs())
 
 test.each([
   ['48000', 48_000],

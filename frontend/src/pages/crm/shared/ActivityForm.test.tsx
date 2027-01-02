@@ -1,8 +1,12 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { entry, fakeServer, show } from '../../../test-utils'
 import { ActivityForm } from './ActivityForm'
+
+// Times are South African, wherever the computer is.
+beforeEach(() => void vi.stubEnv('TZ', 'America/Los_Angeles'))
+afterEach(() => vi.unstubAllEnvs())
 
 const time = () => screen.getByLabelText<HTMLInputElement>('When it happened')
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Save note' }))
@@ -19,7 +23,7 @@ test('a time that is part-way through being typed is left alone', async () => {
   await userEvent.type(screen.getByLabelText('What happened'), 'Called')
   await save()
   await waitFor(() => expect(calls).toHaveLength(1))
-  expect(calls[0].body).toMatchObject({ happened_at: new Date('2025-11-05T09:30').toISOString() })
+  expect(calls[0].body).toMatchObject({ happened_at: '2025-11-05T07:30:00.000Z' })
 })
 
 test('an untouched time is left to the server, and an emptied one is never saved as now', async () => {
@@ -47,4 +51,11 @@ test('a message goes once its own field is changed', async () => {
   expect(screen.queryByText('Describe what happened.')).toBeNull()
   expect(screen.getByText('Enter a valid date.')).toBeVisible()
   expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('the time box starts at the time in South Africa, and allows no later day', () => {
+  vi.useFakeTimers({ now: new Date('2026-03-14T22:15:00Z') })
+  show(<ActivityForm owner={{ contact_id: 1 }} />)
+  expect(time()).toHaveValue('2026-03-15T00:15')
+  expect(time()).toHaveAttribute('max', '2026-03-15T23:59')
 })

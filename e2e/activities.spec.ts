@@ -104,3 +104,30 @@ test('a follow-up shows on the dashboard until it is done', async ({ page }) => 
   const logged = page.getByRole('listitem').filter({ hasText: 'Send the brochure' })
   await expect(logged.getByRole('checkbox')).toBeChecked()
 })
+
+test.describe('on a computer set to another time zone', () => {
+  test.use({ timezoneId: 'America/Los_Angeles' })
+
+  test('a call is typed and shown in South African time', async ({ page, server }) => {
+    await page.goto('/contacts?q=Theo')
+    await page.getByRole('link', { name: 'Theo Laurent' }).click()
+    await expect(page.getByLabel('When it happened')).toHaveAttribute(
+      'max',
+      `${daysFromNow(0)}T23:59`,
+    )
+    await page.getByText('Call', { exact: true }).first().click()
+    await page.getByLabel('What happened').fill('Rang from the airport')
+    await page.getByLabel('When it happened').fill('2026-03-15T00:30')
+    await page.getByRole('button', { name: 'Save call' }).click()
+
+    const logged = page.getByRole('listitem').filter({ hasText: 'Rang from the airport' })
+    await expect(logged).toContainText('Mar 15, 2026, 12:30 AM')
+    const contacts = await (await server.get('/api/contacts')).json()
+    const { id } = contacts.find(({ name }: { name: string }) => name === 'Theo Laurent')
+    const timeline = await (await server.get(`/api/contacts/${id}/timeline`)).json()
+    const saved = timeline.find(
+      ({ description }: { description: string }) => description === 'Rang from the airport',
+    )
+    expect(new Date(saved.happened_at).toISOString()).toBe('2026-03-14T22:30:00.000Z')
+  })
+})

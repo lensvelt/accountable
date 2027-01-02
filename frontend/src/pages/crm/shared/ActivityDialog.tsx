@@ -3,7 +3,7 @@ import type { ActivityType, Entry } from '../../../api/types'
 import { Choices } from '../../../components/Choices'
 import { TextArea, TextField } from '../../../components/Field'
 import { changedFields, FormDialog } from '../../../components/FormDialog'
-import { fromLocalInput, toLocalInput } from '../../../lib/format'
+import { fromTimeBox, toTimeBox } from '../../../lib/format'
 import { TYPES } from './ActivityForm'
 
 export function ActivityDialog({ activity, onClose }: { activity: Entry; onClose: () => void }) {
@@ -11,7 +11,7 @@ export function ActivityDialog({ activity, onClose }: { activity: Entry; onClose
   const initial = {
     type: activity.type as ActivityType,
     description: activity.description,
-    happened_at: toLocalInput(new Date(activity.happened_at)),
+    happened_at: toTimeBox(new Date(activity.happened_at)),
     follow_up_date: activity.follow_up_date ?? '',
   }
 
@@ -20,7 +20,7 @@ export function ActivityDialog({ activity, onClose }: { activity: Entry; onClose
     const fields: ActivityFields = { ...rest }
     if (happened_at !== undefined) {
       // A blank time is sent as it is, for the server to ask for one.
-      fields.happened_at = fromLocalInput(happened_at) ?? ''
+      fields.happened_at = fromTimeBox(happened_at) ?? ''
     }
     if (follow_up_date !== undefined) fields.follow_up_date = follow_up_date || null
     return edit.mutateAsync({ id: activity.id, ...fields })

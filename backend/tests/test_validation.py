@@ -63,10 +63,13 @@ def test_an_unknown_stage_is_the_only_stage_problem_reported(api, deal_base):
     assert list(api.errors("POST", "/deals", **body)) == ["stage"]
 
 
-def test_a_broken_character_is_explained_beside_its_field(api, client, deal_base):
+@pytest.mark.parametrize("character", ["\\ud800", "\\u0000"], ids=["half a pair", "null"])
+def test_a_broken_character_is_explained_beside_its_field(api, client, deal_base, character):
     for address in ("/api/organizations", "/api/contacts", "/api/deals"):
         reply = client.post(
-            address, content=b'{"name": "\\ud800"}', headers={"content-type": "application/json"}
+            address,
+            content=f'{{"name": "A{character}B"}}',
+            headers={"content-type": "application/json"},
         )
         assert reply.status_code == 422
         assert reply.json()["errors"]["name"] == "Remove the broken character, then try again."

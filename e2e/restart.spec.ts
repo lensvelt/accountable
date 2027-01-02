@@ -1,23 +1,28 @@
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { testEnv } from '../playwright.config'
-import { count, expect, test } from './fixtures'
+import { count, expect, NOBODY, signIn, test } from './fixtures'
 
 // This file starts and stops a copy of its own, in the same way as `npm run dev`.
 
 const folder = mkdtempSync(join(tmpdir(), 'accountable-restart-'))
-const database = join(folder, 'accountable.db').replaceAll('\\', '/')
 const webPort = Number(testEnv.ACCOUNTABLE_WEB_PORT) + 5
 const env = {
   ...process.env,
   ACCOUNTABLE_API_PORT: String(Number(testEnv.ACCOUNTABLE_API_PORT) + 5),
   ACCOUNTABLE_WEB_PORT: String(webPort),
-  ACCOUNTABLE_DATABASE_URL: `sqlite:///${database}`,
+  ACCOUNTABLE_SIGN_IN_PORT: String(Number(testEnv.ACCOUNTABLE_SIGN_IN_PORT) + 5),
+  ACCOUNTABLE_DATA_FOLDER: folder,
+  // The team's settings, which the local copy has to ignore. Nothing answers at these addresses.
+  DATABASE_URL: 'postgresql://team:secret@127.0.0.1:1/postgres',
+  SUPABASE_URL: 'http://127.0.0.1:1',
+  SUPABASE_PUBLISHABLE_KEY: 'team',
 }
+const PORTS = [env.ACCOUNTABLE_API_PORT, env.ACCOUNTABLE_WEB_PORT, env.ACCOUNTABLE_SIGN_IN_PORT]
 const home = `http://localhost:${webPort}`
 
 let app: ChildProcess | null = null
@@ -39,17 +44,28 @@ async function start() {
 async function stop() {
   if (!app || app.exitCode !== null) return
   const exited = once(app, 'exit')
-  if (process.platform === 'win32') execFileSync('taskkill', ['/pid', String(app.pid), '/t', '/f'])
+  // Once one part goes, the app stops the rest itself. taskkill then reports that it couldn't, so
+  // what it says is ignored, and the ports show whether everything really stopped.
+  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(app.pid), '/t', '/f'])
   else process.kill(-app.pid!, 'SIGKILL')
   await exited
   app = null
+  await expect.poll(async () => (await Promise.all(PORTS.map(answers))).some(Boolean)).toBe(false)
 }
 
-/** A fingerprint of the real database, or null if the app hasn't been used yet. */
-function realDatabase() {
-  const file = 'data/accountable.db'
-  return existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : null
-}
+const answers = (port: string) =>
+  fetch(`http://127.0.0.1:${port}`).then(
+    () => true,
+    () => false,
+  )
+
+/** Fingerprints of the real databases. One that doesn't exist yet has none. */
+const realDatabases = () =>
+  ['data/local.db', 'data/accountable.db'].map((file) =>
+    existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : null,
+  )
+
+test.use({ storageState: NOBODY })
 
 test.afterAll(async () => {
   await stop()
@@ -58,10 +74,11 @@ test.afterAll(async () => {
 
 test('changes survive a restart, and a reset brings the sample data back', async ({ page }) => {
   test.setTimeout(120_000)
-  const realBefore = realDatabase()
+  const realBefore = realDatabases()
 
   await start()
   await page.goto(`${home}/organizations`)
+  await signIn(page)
   await expect(count(page)).toHaveText('24 organizations')
   await page.getByRole('button', { name: 'Add organization' }).click()
   await page.getByRole('dialog').getByLabel('Name').fill('Zephyr Tools')
@@ -74,6 +91,7 @@ test('changes survive a restart, and a reset brings the sample data back', async
   await stop()
 
   await start()
+  // Still signed in, as well.
   await page.goto(`${home}/organizations`)
   await expect(count(page)).toHaveText('24 organizations')
   await expect(page.getByRole('link', { name: 'Zephyr Tools' })).toBeVisible()
@@ -87,5 +105,5 @@ test('changes survive a restart, and a reset brings the sample data back', async
   await page.goto('about:blank')
   await stop()
 
-  expect(realDatabase()).toBe(realBefore)
+  expect(realDatabases()).toEqual(realBefore)
 })

@@ -21,11 +21,16 @@ export function shortMoney(dollars: number): string {
 export const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString(LOCALE)} ${count === 1 ? one : many}`
 
-const pad = (number: number) => String(number).padStart(2, '0')
+// Everyone sees South African time, wherever they are. It is two hours ahead of UTC all year.
+const SOUTH_AFRICA = '+02:00'
+const AHEAD_MS = 2 * 60 * 60 * 1000
 
-/** A moment as a plain date on this computer, such as 2026-03-14. */
-export const isoDate = (moment: Date) =>
-  `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`
+/** The date and time on a clock in South Africa, such as 2026-03-14T09:40. */
+const southAfricanClock = (moment: Date) =>
+  new Date(moment.getTime() + AHEAD_MS).toISOString().slice(0, 16)
+
+/** The date in South Africa at a moment, such as 2026-03-14. */
+export const isoDate = (moment: Date) => southAfricanClock(moment).slice(0, 10)
 
 export const today = () => isoDate(new Date())
 
@@ -38,7 +43,7 @@ const fullDate = inUtc({ month: 'short', day: 'numeric', year: 'numeric' })
 const shortDate = inUtc({ month: 'short', day: 'numeric' })
 const longMonth = inUtc({ month: 'long', year: 'numeric' })
 const month = inUtc({ month: 'short' })
-const time = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit' })
+const time = inUtc({ hour: 'numeric', minute: '2-digit' })
 
 /** Mar 14, 2026 */
 export const formatDate = (date: string | null) =>
@@ -51,7 +56,11 @@ export const formatLongMonth = (date: string) => longMonth.format(fromPlainDate(
 export const formatMonth = (date: string) => month.format(fromPlainDate(date))
 
 // Some versions put a narrow space before AM, which the brand's number font doesn't have.
-const formatTime = (moment: Date) => time.format(moment).replace(/\s/g, ' ')
+const formatTime = (moment: Date) =>
+  time.format(new Date(`${southAfricanClock(moment)}Z`)).replace(/\s/g, ' ')
+
+/** The day a moment fell on: Mar 14, 2026 */
+export const formatMomentsDate = (moment: string) => formatDate(isoDate(new Date(moment)))
 
 /** Mar 14, 2026, 9:40 AM */
 export function formatMoment(moment: string): string {
@@ -81,11 +90,11 @@ export function formatDue(date: string, now = today()): string {
   return formatDay(date, now)
 }
 
-/** A moment as a date and time box needs it, in this computer's time zone. */
-export const toLocalInput = (moment: Date) =>
-  `${isoDate(moment)}T${pad(moment.getHours())}:${pad(moment.getMinutes())}`
+/** A moment as a date and time box needs it, in South African time. */
+export const toTimeBox = southAfricanClock
 
-export const fromLocalInput = (typed: string) => (typed ? new Date(typed).toISOString() : null)
+export const fromTimeBox = (typed: string) =>
+  typed ? new Date(`${typed}${SOUTH_AFRICA}`).toISOString() : null
 
 /** What was typed as a number, or the text itself if it isn't one. */
 export function readNumber(typed: string): number | string | null {

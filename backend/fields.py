@@ -9,8 +9,10 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
 from pydantic_core import PydanticCustomError
 
-MAX_ID = 2**63 - 1
+# The largest whole number Postgres can hold in an ID.
+MAX_ID = 2**31 - 1
 
+BROKEN_CHARACTER = "Remove the broken character, then try again."
 
 # Plain words for problems found before a field's own check can run.
 PLAIN_MESSAGES = {
@@ -64,7 +66,10 @@ def _clean(value: Any) -> str | None:
         value.encode()
     except UnicodeEncodeError:
         # Half of a pair, such as part of an emoji. It can't be stored.
-        raise ValueError("Remove the broken character, then try again.") from None
+        raise ValueError(BROKEN_CHARACTER) from None
+    if "\0" in value:
+        # SQLite would store it, but Postgres can't.
+        raise ValueError(BROKEN_CHARACTER)
     return value.strip() or None
 
 

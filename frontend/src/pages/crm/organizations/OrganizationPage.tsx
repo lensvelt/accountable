@@ -20,11 +20,7 @@ import { DeleteOrganization } from './DeleteOrganization'
 import { OrganizationForm } from './OrganizationForm'
 
 export function OrganizationPage() {
-  return (
-    <Loaded wholePage query={useOrganization(useRecordId())}>
-      {(data) => <View data={data} />}
-    </Loaded>
-  )
+  return <Loaded query={useOrganization(useRecordId())}>{(data) => <View data={data} />}</Loaded>
 }
 
 function View({ data }: { data: OrganizationDetails }) {
@@ -54,6 +50,7 @@ function View({ data }: { data: OrganizationDetails }) {
       <div className="grid grid-cols-[340px_minmax(0,1fr)_minmax(0,1fr)] items-start gap-4">
         <Panel title="Details">
           <Details
+            history={data}
             rows={[
               ['Industry', data.industry],
               [

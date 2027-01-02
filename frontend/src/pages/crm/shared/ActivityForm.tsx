@@ -7,7 +7,7 @@ import { Choices } from '../../../components/Choices'
 import { TextArea, TextField, type FormState } from '../../../components/Field'
 import { Panel } from '../../../components/Panel'
 import { useToast } from '../../../components/Toast'
-import { fromLocalInput, toLocalInput, today } from '../../../lib/format'
+import { fromTimeBox, toTimeBox, today } from '../../../lib/format'
 
 export const TYPES: ActivityType[] = ['Note', 'Call', 'Email']
 
@@ -26,7 +26,7 @@ export function ActivityForm({ owner }: { owner: Owner }) {
   const add = useAddActivity(owner)
   const toast = useToast()
 
-  const now = toLocalInput(new Date())
+  const now = toTimeBox(new Date())
   const form: FormState<typeof BLANK & { happened_at: string }> = {
     values: { ...values, happened_at: happened ?? now },
     errors,
@@ -50,7 +50,7 @@ export function ActivityForm({ owner }: { owner: Owner }) {
         description: values.description,
         follow_up_date: values.follow_up_date || null,
         // An unfinished or emptied time is sent blank, for the server to ask for one.
-        ...(happened !== null && { happened_at: fromLocalInput(happened) ?? '' }),
+        ...(happened !== null && { happened_at: fromTimeBox(happened) ?? '' }),
       },
       {
         onSuccess: () => {

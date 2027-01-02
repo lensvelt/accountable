@@ -1,9 +1,14 @@
 """How the server replies to errors, and who it refuses to talk to."""
 
+from dataclasses import replace
+
 import pytest
+import uvicorn
 from pydantic import BaseModel
 
-from backend.config import Settings
+from backend.app import create_app, main
+from backend.config import Settings, SettingsMissing
+from backend.tests.conftest import open_client
 
 
 class Example(BaseModel):
@@ -64,12 +69,75 @@ def test_the_apps_own_screens_are_allowed(client):
     assert reply.status_code == 200
 
 
-def test_settings_can_be_replaced(monkeypatch):
-    monkeypatch.setenv("ACCOUNTABLE_DATABASE_URL", "sqlite:///elsewhere.db")
-    monkeypatch.setenv("ACCOUNTABLE_API_PORT", "8001")
-    assert Settings() == Settings(database_url="sqlite:///elsewhere.db", api_port=8001)
+@pytest.fixture
+def environment(monkeypatch):
+    for name in ("RENDER", "RENDER_EXTERNAL_HOSTNAME", "PORT", "ACCOUNTABLE_API_PORT"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///elsewhere.db")
+    monkeypatch.setenv("SUPABASE_URL", "https://project.supabase.co/")
+    return monkeypatch
 
 
-def test_the_usual_database_is_in_the_data_folder(monkeypatch):
-    monkeypatch.delenv("ACCOUNTABLE_DATABASE_URL", raising=False)
-    assert Settings().database_url.endswith("/data/accountable.db")
+def test_settings_come_from_the_environment(environment):
+    usual = Settings("sqlite:///elsewhere.db", "https://project.supabase.co", api_port=8000)
+    assert Settings.from_environment() == usual
+    environment.setenv("ACCOUNTABLE_API_PORT", "8001")
+    assert Settings.from_environment().api_port == 8001
+
+
+@pytest.mark.parametrize("name", ["DATABASE_URL", "SUPABASE_URL"])
+@pytest.mark.parametrize("value", [None, "", " "])
+def test_a_missing_setting_is_named(environment, name, value):
+    if value is None:
+        environment.delenv(name)
+    else:
+        environment.setenv(name, value)
+    with pytest.raises(SettingsMissing, match=rf"without {name}\. .*\.env.*Render"):
+        Settings.from_environment()
+
+
+def test_the_app_stops_with_a_plain_message_when_a_setting_is_missing(environment):
+    environment.delenv("DATABASE_URL")
+    with pytest.raises(SystemExit, match="DATABASE_URL"):
+        main()
+
+
+def test_renders_address_counts_only_on_render(environment):
+    environment.setenv("RENDER_EXTERNAL_HOSTNAME", "accountable.onrender.com")
+    environment.setenv("PORT", "12345")
+    assert Settings.from_environment().render_host is None
+    assert Settings.from_environment().api_port == 8000
+    environment.setenv("RENDER", "true")
+    assert Settings.from_environment().render_host == "accountable.onrender.com"
+    assert Settings.from_environment().api_port == 12345
+    environment.delenv("PORT")
+    assert Settings.from_environment().api_port == 10000
+
+
+def test_renders_address_is_accepted_there_and_refused_elsewhere(settings, client):
+    there = {"host": "accountable.onrender.com", "origin": "https://accountable.onrender.com"}
+    assert client.get("/api/me", headers=there).status_code == 400
+
+    app = create_app(replace(settings, render_host="accountable.onrender.com"))
+    hosted = open_client(app)
+    assert hosted.get("/api/me", headers=there).status_code == 200
+    assert hosted.get("/api/me", headers={"host": "example.com"}).status_code == 400
+    other_site = {**there, "origin": "https://example.com"}
+    assert hosted.get("/api/me", headers=other_site).status_code == 403
+    app.state.db.engine.dispose()
+
+
+@pytest.mark.parametrize(("on_render", "host"), [(True, "0.0.0.0"), (False, "127.0.0.1")])
+def test_a_computer_accepts_connections_only_from_itself(
+    environment, settings, monkeypatch, on_render, host
+):
+    environment.setenv("DATABASE_URL", settings.database_url)
+    if on_render:
+        environment.setenv("RENDER", "true")
+        environment.setenv("RENDER_EXTERNAL_HOSTNAME", "accountable.onrender.com")
+    started = []
+    monkeypatch.setattr(uvicorn, "run", lambda app, **options: started.append((app, options)))
+    main()
+    [(app, options)] = started
+    app.state.db.engine.dispose()
+    assert options["host"] == host

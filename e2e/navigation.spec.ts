@@ -58,8 +58,8 @@ test('an unknown address shows a way back', async ({ page }) => {
   await expect(page).toHaveURL('/')
 })
 
-test('the screens can reach the server', async ({ page }) => {
-  const reply = await page.request.get('/api/nothing-here')
+test('the screens can reach the server', async ({ server }) => {
+  const reply = await server.get('/api/nothing-here')
   expect(reply.status()).toBe(404)
   expect(await reply.json()).toEqual({ message: 'Not Found' })
 })
@@ -68,7 +68,7 @@ test('the screens hand out only their own code, and only to themselves', async (
   const project = fileURLToPath(new URL('..', import.meta.url)).replaceAll('\\', '/')
   const ask = (path: string) =>
     page.request.get(path, { headers: { origin: 'http://localhost:3000' } })
-  for (const file of ['pyproject.toml', 'backend/seed.py']) {
+  for (const file of ['pyproject.toml', 'backend/seed.py', 'stand-in/people.json']) {
     expect((await ask(`/@fs/${project}${file}`)).status()).toBe(403)
   }
   const own = await ask('/src/main.tsx')

@@ -1,6 +1,8 @@
 // Every kind of test, in groups that can run together.
 
+import { join } from 'node:path'
 import { check } from './runner.mjs'
+import { root } from './setup.mjs'
 
 const node = process.execPath
 const frontend = new URL('../frontend/', import.meta.url)
@@ -25,6 +27,11 @@ const COPIES = 3
 export const browserTests = Array.from({ length: COPIES }, (_, index) => {
   const share = `${index + 1}/${COPIES}`
   const args = ['node_modules/@playwright/test/cli.js', 'test', `--shard=${share}`]
-  const env = { ...process.env, ACCOUNTABLE_TEST_COPY: String(index) }
+  const env = {
+    ...process.env,
+    ACCOUNTABLE_TEST_COPY: String(index),
+    // Playwright's copies would otherwise share one cache. Windows refuses when two write a file.
+    PWTEST_CACHE_DIR: join(root, '.cache', `playwright-${index}`),
+  }
   return () => check(`Browser tests ${share}`, node, args, { env })
 })

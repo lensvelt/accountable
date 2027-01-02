@@ -1,6 +1,10 @@
 """The only place that decides what "now" and "today" are, so tests can choose the day."""
 
 from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
+
+# Everyone shares one "today", wherever they or the server are.
+ZONE = ZoneInfo("Africa/Johannesburg")
 
 
 def now() -> datetime:
@@ -8,8 +12,8 @@ def now() -> datetime:
 
 
 def today() -> date:
-    """The date on this computer, in its own time zone."""
-    return now().astimezone().date()
+    """The date in South Africa."""
+    return now().astimezone(ZONE).date()
 
 
 def month_start(day: date, months_back: int = 0) -> date:

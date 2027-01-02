@@ -1,6 +1,15 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { expect, NOT_FOUND, openInDarkMode, REFUSED, startFresh, test } from './fixtures'
+import {
+  expect,
+  NOBODY,
+  NOT_FOUND,
+  openInDarkMode,
+  openMenu,
+  REFUSED,
+  startFresh,
+  test,
+} from './fixtures'
 
 startFresh()
 
@@ -34,6 +43,19 @@ for (const mode of ['light', 'dark']) {
         await check(page)
       })
     }
+
+    test.describe('signed out', () => {
+      test.use({ storageState: NOBODY })
+
+      test('the sign-in screen, with and without a mistake', async ({ page }) => {
+        await page.goto('/')
+        await expect(page.getByLabel('Email')).toBeFocused()
+        await check(page)
+        await page.keyboard.press('Enter')
+        await expect(page.getByText('Enter your email.')).toBeVisible()
+        await check(page)
+      })
+    })
 
     for (const [section, name] of [
       ['organizations', 'Halden Freight'],
@@ -71,6 +93,26 @@ for (const mode of ['light', 'dark']) {
       await page.getByRole('button', { name: 'Add deal' }).click()
       await page.getByRole('combobox', { name: 'Organization' }).click()
       await expect(page.getByRole('option').first()).toBeVisible()
+      await check(page)
+    })
+
+    test('the search list, with results and with none', async ({ page }) => {
+      await page.goto('/')
+      const box = page.getByRole('combobox', { name: /^Find an organization/ })
+      await box.fill('a')
+      await expect(page.getByRole('option').first()).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await check(page)
+      await box.fill('no such name')
+      await expect(page.getByRole('dialog')).toContainText('Nothing found')
+      await check(page)
+    })
+
+    test('the user menu', async ({ page }) => {
+      await page.goto('/')
+      await openMenu(page)
+      await expect(page.getByRole('menuitemradio', { checked: true })).toBeVisible()
+      await page.waitForLoadState('networkidle')
       await check(page)
     })
 

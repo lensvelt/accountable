@@ -32,6 +32,7 @@ from backend.fields import (
     required_text,
     whole_number,
 )
+from backend.sign_in import SignedIn
 
 router = APIRouter(prefix="/api/deals")
 
@@ -127,11 +128,11 @@ def list_deals(db: Db) -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=201)
-def add_deal(body: dict[str, Any], db: Db) -> dict[str, Any]:
+def add_deal(body: dict[str, Any], db: Db, person: SignedIn) -> dict[str, Any]:
     with db.write() as connection:
         values, _ = _checked(connection, NewDeal, None, body)
         values["position"] = top_position(connection, values["stage"])
-        return _view(connection, records.add(connection, deals, values))
+        return _view(connection, records.add(connection, deals, values, person))
 
 
 @router.get("/{deal_id}")
@@ -141,14 +142,14 @@ def view_deal(deal_id: int, db: Db) -> dict[str, Any]:
 
 
 @router.patch("/{deal_id}")
-def edit_deal(deal_id: int, body: dict[str, Any], db: Db) -> dict[str, Any]:
+def edit_deal(deal_id: int, body: dict[str, Any], db: Db, person: SignedIn) -> dict[str, Any]:
     with db.write() as connection:
         current = records.require(connection, deals, deal_id)
         values, entry = _checked(connection, DealChanges, current, body)
         if entry:
             values["position"] = top_position(connection, values["stage"])
-        records.change(connection, deals, deal_id, values)
-        record_stage_change(connection, deal_id, entry)
+        records.change(connection, deals, deal_id, values, person)
+        record_stage_change(connection, deal_id, entry, person)
         return _view(connection, deal_id)
 
 

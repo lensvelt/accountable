@@ -29,6 +29,7 @@ The shared app needs three settings. The local copy needs none, and ignores any 
 - A setting already given to the program wins over `.env`. That is how the local copy and the tests replace all three.
 - If one is missing, the shared app doesn't start, and says which and where to put it. It never falls back to a local database.
 - Only the two that aren't secret are built into the screens, each by name, so `DATABASE_URL` can't be included by mistake. Changing either on Render needs a new build.
+- If `SUPABASE_PUBLISHABLE_KEY` holds one of Supabase's secret keys, of either the newer or the older kind, the screens aren't built and the message says why. Anyone can read what is built into them.
 - `npm start` and Render use the same Supabase project, so a change made in one shows in the other. `npm start` says so when it starts. It also brings the tables up to date, so a branch that changes them shouldn't be run this way until it is ready for the team.
 
 ## Supabase

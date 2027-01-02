@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRoutes } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { useSignIn } from './lib/signIn'
 import { routes } from './routes'
 import { contact, deal, fakeServer, organization, show } from './test-utils'
 
@@ -40,10 +41,11 @@ test.each([
   ['/deals', 'Deals'],
   ['/deals/1', 'Warehouse refit'],
   ['/pipeline', 'Pipeline'],
-])('%s opens %s, with the sidebar beside it', async (address, name) => {
+])('%s opens %s, with the sidebar and the top bar', async (address, name) => {
   show(<App />, address)
   expect(await title(name)).toBeVisible()
   expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible()
+  expect(screen.getByRole('button', { name: /^Menu/ })).toBeVisible()
   await waitFor(() => expect(document.title).toBe(`${name} - Accountable`))
 })
 
@@ -60,4 +62,25 @@ test('the sidebar moves between sections', async () => {
   await userEvent.click(screen.getByRole('link', { name: 'Pipeline' }))
   expect(await title('Pipeline')).toBeVisible()
   expect(router.state.location.pathname).toBe('/pipeline')
+})
+
+test.each(['/', '/organizations', '/contacts/1', '/pipeline', '/nowhere'])(
+  'signed out, %s shows only the sign-in screen and asks for nothing',
+  (address) => {
+    vi.mocked(useSignIn).mockReturnValueOnce({ state: 'out', ended: false })
+    const fetched = vi.fn()
+    vi.stubGlobal('fetch', fetched)
+    show(<App />, address)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Accountable')
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible()
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(fetched).not.toHaveBeenCalled()
+  },
+)
+
+test('until it is known whether anyone is signed in, nothing is shown', () => {
+  vi.mocked(useSignIn).mockReturnValueOnce({ state: 'checking' })
+  const { container } = show(<App />)
+  expect(container.querySelector('h1, form, nav')).toBeNull()
 })

@@ -9,8 +9,9 @@ from backend.crm import records
 from backend.crm.contacts import contact_list
 from backend.crm.deals import deal_list
 from backend.crm.tables import OPEN_STAGES, contacts, deals, organizations
-from backend.db import Db
+from backend.db import Db, alphabetical
 from backend.fields import Form, Website, optional_text, required_text
+from backend.sign_in import SignedIn
 
 router = APIRouter(prefix="/api/organizations")
 
@@ -53,7 +54,7 @@ def _organization_list():
         )
         .outerjoin(people, people.c.organization_id == organizations.c.id)
         .outerjoin(open_deals, open_deals.c.organization_id == organizations.c.id)
-        .order_by(func.lower(organizations.c.name), organizations.c.id)
+        .order_by(alphabetical(organizations.c.name), organizations.c.id)
     )
 
 
@@ -78,9 +79,9 @@ def list_organizations(db: Db) -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=201)
-def add_organization(body: NewOrganization, db: Db) -> dict[str, Any]:
+def add_organization(body: NewOrganization, db: Db, person: SignedIn) -> dict[str, Any]:
     with db.write() as connection:
-        return _view(connection, records.add(connection, organizations, body.model_dump()))
+        return _view(connection, records.add(connection, organizations, body.model_dump(), person))
 
 
 @router.get("/{organization_id}")
@@ -90,10 +91,12 @@ def view_organization(organization_id: int, db: Db) -> dict[str, Any]:
 
 
 @router.patch("/{organization_id}")
-def edit_organization(organization_id: int, body: OrganizationChanges, db: Db) -> dict[str, Any]:
+def edit_organization(
+    organization_id: int, body: OrganizationChanges, db: Db, person: SignedIn
+) -> dict[str, Any]:
     with db.write() as connection:
         records.require(connection, organizations, organization_id)
-        records.change(connection, organizations, organization_id, body.sent())
+        records.change(connection, organizations, organization_id, body.sent(), person)
         return _view(connection, organization_id)
 
 

@@ -71,19 +71,32 @@ export function Timeline({ entries, nameDeals }: TimelineProps) {
   )
 }
 
-const DealName = ({ entry }: { entry: Entry }) =>
+const DealName = ({ entry, className = '' }: { entry: Entry; className?: string }) =>
   entry.deal_id !== null && (
-    <Link to={`/deals/${entry.deal_id}`} className={`${textLink} text-sm`}>
+    <Link
+      to={`/deals/${entry.deal_id}`}
+      className={`${textLink} text-sm wrap-anywhere ${className}`}
+    >
       {entry.deal_name}
     </Link>
   )
+
+/** Who added an entry, beside when it happened. */
+const WhoAndWhen = ({ entry, className = '' }: { entry: Entry; className?: string }) => (
+  <span className={`ml-auto flex shrink-0 gap-2 text-sm text-muted ${className}`}>
+    <span className="max-w-44 truncate" title={entry.created_by_name}>
+      {entry.created_by_name}
+    </span>
+    <span className="num">{formatMoment(entry.happened_at)}</span>
+  </span>
+)
 
 function StageChange({ entry, nameDeals }: { entry: Entry; nameDeals?: boolean }) {
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 text-sm text-muted">
       <span>{entry.description}</span>
       {nameDeals && <DealName entry={entry} />}
-      <span className="num ml-auto pr-18">{formatMoment(entry.happened_at)}</span>
+      <WhoAndWhen entry={entry} className="pr-18" />
     </div>
   )
 }
@@ -99,10 +112,11 @@ function Activity({ entry, nameDeals, onEdit, onDelete }: ActivityProps) {
   const what = entry.type.toLowerCase()
   return (
     <div className="min-w-0 flex-1">
-      <div className="flex items-center gap-2">
-        <span className="font-semibold">{entry.type}</span>
-        {nameDeals && <DealName entry={entry} />}
-        <span className="num ml-auto text-sm text-muted">{formatMoment(entry.happened_at)}</span>
+      {/* Everything lines up with the first line of a long deal name. Buttons are 32px tall. */}
+      <div className="flex items-start gap-2">
+        <span className="leading-8 font-semibold">{entry.type}</span>
+        {nameDeals && <DealName entry={entry} className="my-1.5" />}
+        <WhoAndWhen entry={entry} className="leading-8" />
         <span className="flex">
           <IconButton label={`Edit ${what}`} onClick={onEdit}>
             <Pencil size={15} aria-hidden />

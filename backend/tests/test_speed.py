@@ -8,6 +8,7 @@ import pytest
 
 from backend import clock
 from backend.crm.tables import OPEN_STAGES, STAGES, activities, contacts, deals, organizations
+from backend.tests.conftest import NINA
 
 SIZE = 2000
 LIMIT = 0.5
@@ -16,7 +17,7 @@ LIMIT = 0.5
 @pytest.fixture
 def full(app, api):
     now = clock.now()
-    times = {"created_at": now, "updated_at": now}
+    times = {"created_at": now, "created_by": NINA, "updated_at": now, "updated_by": NINA}
     stages = list(STAGES)
     ids = range(1, SIZE + 1)
     with app.state.db.write() as connection:
@@ -65,27 +66,42 @@ def full(app, api):
     return api
 
 
-def test_speed(full):
-    def timed(action):
-        """The best of three, so another program being busy doesn't fail the test."""
-        taken = []
-        for _ in range(3):
-            start = time.perf_counter()
-            action()
-            taken.append(time.perf_counter() - start)
-        return min(taken)
+def timed(action) -> float:
+    """The best of three, so another program being busy doesn't fail the test."""
+    taken = []
+    for _ in range(3):
+        start = time.perf_counter()
+        action()
+        taken.append(time.perf_counter() - start)
+    return min(taken)
 
-    deal = full.get("/deals/2")
-    stages = cycle(["Qualified", "Proposal"])
-    actions = {
-        "organizations": lambda: full.get("/organizations"),
-        "contacts": lambda: full.get("/contacts"),
-        "deals": lambda: full.get("/deals"),
-        "pipeline": lambda: full.get("/pipeline"),
-        "dashboard": lambda: full.get("/dashboard"),
-        "move": lambda: full.move(deal, next(stages), 50),
-        "timeline": lambda: full.get("/contacts/2/timeline"),
-    }
+
+def check_speed(actions) -> None:
     taken = {name: timed(action) for name, action in actions.items()}
     print({name: f"{seconds * 1000:.0f} ms" for name, seconds in taken.items()})
     assert {name: seconds for name, seconds in taken.items() if seconds > LIMIT} == {}
+
+
+def test_lists_and_search(full):
+    check_speed(
+        {
+            "organizations": lambda: full.get("/organizations"),
+            "contacts": lambda: full.get("/contacts"),
+            "deals": lambda: full.get("/deals"),
+            # Every record matches, which is the most work.
+            "search": lambda: full.get("/search?q=a"),
+        }
+    )
+
+
+def test_pipeline_dashboard_and_timeline(full):
+    deal = full.get("/deals/2")
+    stages = cycle(["Qualified", "Proposal"])
+    check_speed(
+        {
+            "pipeline": lambda: full.get("/pipeline"),
+            "dashboard": lambda: full.get("/dashboard"),
+            "move": lambda: full.move(deal, next(stages), 50),
+            "timeline": lambda: full.get("/contacts/2/timeline"),
+        }
+    )

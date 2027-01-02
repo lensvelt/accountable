@@ -21,7 +21,7 @@ export function PipelinePage() {
   return (
     <Page
       title="Pipeline"
-      className="-mb-3 flex h-[calc(100vh-48px)] flex-col"
+      className="-mb-3 flex h-[calc(100vh-96px)] flex-col"
       summary={
         <p className="mt-0.5 min-h-[1.45em] text-muted" data-testid="open-totals">
           {open && (

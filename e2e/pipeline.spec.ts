@@ -99,12 +99,12 @@ test('drag to a new place in the same column, down and up', async ({ page }) => 
   await expect(page.getByText('from Negotiation to')).toHaveCount(0)
 })
 
-test('drag into an empty column, and below the last card', async ({ page }) => {
+test('drag into an empty column, and below the last card', async ({ page, server }) => {
   for (const name of await names(page, 'Qualified')) {
-    const { id } = (await (await page.request.get('/api/deals')).json()).find(
+    const { id } = (await (await server.get('/api/deals')).json()).find(
       (deal: { name: string }) => deal.name === name,
     )
-    await page.request.post(`/api/deals/${id}/move`, { data: { stage: 'New', place: 99 } })
+    await server.post(`/api/deals/${id}/move`, { data: { stage: 'New', place: 99 } })
   }
   await page.reload()
   await expect(page.getByText('No deals in Qualified')).toBeVisible()

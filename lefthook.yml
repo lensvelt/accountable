@@ -9,7 +9,7 @@ pre-commit:
     # One after the other, because both add their fixes to the commit.
     - name: Screen layout (Prettier)
       glob:
-        - '{frontend,e2e,scripts,.claude/hooks}/**'
+        - '{frontend,e2e,scripts,stand-in,.claude/hooks}/**'
         - '{package.json,playwright.config.ts,eslint.config.mjs}'
       run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown --log-level=warn {staged_files}
       stage_fixed: true

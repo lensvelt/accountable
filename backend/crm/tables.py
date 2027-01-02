@@ -1,4 +1,8 @@
-"""The four sales tables. The database itself enforces links, deletions and valid choices."""
+"""The four sales tables. The database itself enforces links, deletions and valid choices.
+
+These describe the tables to the code. `migrations/` creates and changes them, so a change here
+needs a new migration too.
+"""
 
 from sqlalchemy import (
     Boolean,
@@ -36,10 +40,13 @@ def _id() -> Column:
     return Column("id", Integer, primary_key=True)
 
 
-def _times() -> list[Column]:
+def _history() -> list[Column]:
+    """When, and the email of the person who did it. There is no table of people to link to."""
     return [
         Column("created_at", UtcDateTime, nullable=False),
+        Column("created_by", String, nullable=False),
         Column("updated_at", UtcDateTime, nullable=False),
+        Column("updated_by", String, nullable=False),
     ]
 
 
@@ -62,7 +69,7 @@ organizations = Table(
     Column("website", String),
     Column("industry", String(200)),
     Column("notes", Text),
-    *_times(),
+    *_history(),
     sqlite_autoincrement=True,
 )
 
@@ -76,7 +83,7 @@ contacts = Table(
     Column("job_title", String(200)),
     _link("organization_id", "organizations.id", "SET NULL"),
     Column("status", String, nullable=False),
-    *_times(),
+    *_history(),
     _one_of("status", STATUSES, "valid_status"),
     sqlite_autoincrement=True,
 )
@@ -94,7 +101,7 @@ deals = Table(
     Column("probability", Integer, nullable=False),
     Column("close_date", Date),
     Column("position", Integer, nullable=False),
-    *_times(),
+    *_history(),
     _one_of("stage", STAGES, "valid_stage"),
     _one_of("lost_from_stage", STAGES, "valid_lost_from_stage"),
     CheckConstraint(f"value BETWEEN 0 AND {MAX_VALUE}", name="valid_value"),
@@ -115,7 +122,7 @@ activities = Table(
     Column("happened_at", UtcDateTime, nullable=False, index=True),
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False, server_default=false()),
-    *_times(),
+    *_history(),
     _one_of("type", (*ACTIVITY_TYPES, STAGE_CHANGE), "valid_type"),
     _one_of("from_stage", STAGES, "valid_from_stage"),
     _one_of("to_stage", STAGES, "valid_to_stage"),

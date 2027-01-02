@@ -1,19 +1,64 @@
+import json
+import time as real_time
 from collections.abc import Generator
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from shutil import copyfile
 
+import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from jwt.algorithms import ECAlgorithm
 from sqlalchemy import Engine, event
 
-from backend import clock
+from backend import clock, sign_in
 from backend.app import create_app
 from backend.config import Settings
-from backend.db import create_if_new
+from backend.db import prepare
 
 TODAY = date(2026, 3, 15)
+
+NINA = "nina.hart@example.com"
+SAM = "sam.okoye@example.com"
+
+# Nothing answers here, so a test that tried to reach Supabase would fail.
+SUPABASE_URL = "http://127.0.0.1:1"
+PRIVATE_KEY = ec.generate_private_key(ec.SECP256R1())
+KEY_ID = "test-key"
+
+
+def public_keys(private_key=PRIVATE_KEY, key_id=KEY_ID) -> dict:
+    """What Supabase publishes, for a given private key."""
+    key = json.loads(ECAlgorithm.to_jwk(private_key.public_key()))
+    return {"keys": [{**key, "kid": key_id, "alg": "ES256", "use": "sig"}]}
+
+
+def claims_for(email: str) -> dict:
+    return {
+        "iss": f"{SUPABASE_URL}/auth/v1",
+        "aud": "authenticated",
+        "role": "authenticated",
+        "sub": "00000000-0000-0000-0000-000000000001",
+        "email": email,
+        "is_anonymous": False,
+        "exp": int(real_time.time()) + 3600,
+    }
+
+
+def make_token(claims: dict, key=PRIVATE_KEY, algorithm="ES256", key_id=KEY_ID) -> str:
+    return jwt.encode(claims, key, algorithm=algorithm, headers={"kid": key_id})
+
+
+def signed_in_as(email: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {make_token(claims_for(email))}"}
+
+
+@event.listens_for(Engine, "do_connect")
+def only_sqlite(dialect, _record, _arguments, _options):
+    if dialect.name != "sqlite":
+        raise AssertionError("The tests may only use a SQLite file.")
 
 
 @event.listens_for(Engine, "connect")
@@ -30,7 +75,7 @@ class Clock:
         monkeypatch.setattr(clock, "now", lambda: self.moment)
 
     def set(self, day: date, at: time = time(12, 0)) -> None:
-        self.moment = datetime.combine(day, at).astimezone()
+        self.moment = datetime.combine(day, at, clock.ZONE)
 
     def forward(self, **amount) -> None:
         self.moment += timedelta(**amount)
@@ -41,15 +86,22 @@ def the_clock(monkeypatch) -> Clock:
     return Clock(monkeypatch)
 
 
+@pytest.fixture(autouse=True)
+def supabase_keys(monkeypatch) -> None:
+    monkeypatch.setattr(sign_in, "fetch_keys", lambda _address: public_keys())
+
+
 @pytest.fixture
 def settings(tmp_path) -> Settings:
-    return Settings(database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}")
+    return Settings(
+        database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}", supabase_url=SUPABASE_URL
+    )
 
 
 @pytest.fixture(scope="session")
 def empty_database(tmp_path_factory) -> Path:
     path = tmp_path_factory.mktemp("empty") / "empty.db"
-    create_if_new(f"sqlite:///{path.as_posix()}", lambda connection: None)
+    prepare(f"sqlite:///{path.as_posix()}", lambda connection: None)
     return path
 
 
@@ -62,10 +114,20 @@ def app(settings, empty_database, tmp_path) -> Generator[FastAPI]:
     app.state.db.engine.dispose()
 
 
+def open_client(app: FastAPI, email: str = NINA) -> TestClient:
+    return TestClient(
+        app,
+        base_url="http://localhost",
+        headers=signed_in_as(email),
+        raise_server_exceptions=False,
+    )
+
+
 @pytest.fixture
 def client(app) -> Generator[TestClient]:
+    """Signed in as Nina."""
     # Opening it once keeps one event loop, instead of starting one for every request.
-    with TestClient(app, base_url="http://localhost", raise_server_exceptions=False) as client:
+    with open_client(app) as client:
         yield client
 
 
@@ -125,3 +187,9 @@ class Api:
 @pytest.fixture
 def api(client) -> Api:
     return Api(client)
+
+
+@pytest.fixture
+def sams_api(app, client) -> Api:
+    """The same app, used by someone else."""
+    return Api(open_client(app, SAM))
