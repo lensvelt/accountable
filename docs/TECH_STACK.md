@@ -29,7 +29,7 @@ The code is checked with:
 
 lefthook runs the formatters, the linters, the type checks and gitleaks before each git commit, as set out in `lefthook.yml`.
 
-GitHub Actions runs gitleaks and then `npm run check` on Linux after every push, as set out in `.github/workflows/ci.yml`.
+GitHub Actions runs gitleaks and then `npm run check:quick` on Linux after every push, as set out in `.github/workflows/ci.yml`. The end-to-end tests run only on your own computer, with `npm run check` or `npm test`.
 
 No function may have a cyclomatic complexity over 15.
 

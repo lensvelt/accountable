@@ -31,7 +31,7 @@ If the libraries have changed, any of these installs them first. Close the app b
 
 The last two of these are in `.claude/hooks/` and switched on in `.claude/settings.json`. They don't work in other coding agents.
 
-**Every push to GitHub**, on any branch, looks for secrets and then runs `npm run check` on GitHub's own computer. If the browser tests fail, their report can be downloaded from the run's page in the Actions tab. It's set up in `.github/workflows/ci.yml`.
+**Every push to GitHub**, on any branch, looks for secrets and then runs `npm run check:quick` on GitHub's own computer. That leaves out the browser tests, so run `npm run check` on your own computer before merging. It's set up in `.github/workflows/ci.yml`.
 
 ## Subagents
 
@@ -73,7 +73,7 @@ Not included, as agreed: everything under "Not included" in `docs/spec.md`, such
 - The dashboard's date and the pipeline's Add deal button have since moved up level with the page title, beside the button for light and dark mode. On a record with a long name, Edit and Delete sit level with the name's first line. Otherwise light mode looks as it did before dark mode was added, compared pixel by pixel.
 - The name the browser stores the mode under is written in both `frontend/index.html` and `frontend/src/lib/mode.ts`, because the first runs before the app's code loads. If they ever differ, the tests fail.
 - The menu's icons are drawn in `frontend/src/components/icons.tsx` to match the mockup. The others are Lucide's.
-- Tested on Windows, and on Linux by the checks on GitHub. Mac is untried.
+- Tested on Windows. The checks on GitHub also run on Linux, but without the browser tests. Mac is untried.
 
 ## Review of January 1, 2027
 

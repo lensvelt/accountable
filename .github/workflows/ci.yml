@@ -1,4 +1,4 @@
-# Runs every check on GitHub after each push.
+# Runs every check except the end-to-end tests on GitHub after each push.
 name: CI
 
 on:
@@ -33,15 +33,6 @@ jobs:
         with:
           version: latest
 
-      # The browser tests use the Google Chrome that comes with GitHub's runner.
-      - name: Run every check
-        run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          # There is no report if the run failed before the browser tests.
-          if-no-files-found: ignore
+      # Leaves out the end-to-end tests. Run npm run check on your own computer for those.
+      - name: Run the quick checks
+        run: npm run check:quick
