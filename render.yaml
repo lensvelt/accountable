@@ -1,12 +1,13 @@
 # Describes the shared app to Render, as one web service. docs/specs/hosting.md says how it works.
-# The region can't be changed later. Before creating the service, add the one nearest to the
-# Supabase project, such as "region: frankfurt". Without it, Render uses Oregon.
+# The region can't be changed once the service exists. Frankfurt is Render's only one in Europe,
+# where the Supabase project is.
 
 services:
   - type: web
     name: accountable
     runtime: python
     plan: free
+    region: frankfurt
     buildCommand: uv sync --locked --no-dev && npm ci --include=dev --no-audit --no-fund && node node_modules/vite/bin/vite.js build frontend
     startCommand: uv run --no-sync python -m backend.app --with-screens
     # The sign-in screen. Every API address needs a sign-in.

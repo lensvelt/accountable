@@ -5,7 +5,7 @@ The MVP is built, and its final sign-off, Brett's own walk-through, isn't record
 - **Phase 1, sign-in and the database**: built, and passing every automatic check. It hasn't been tried on a real Supabase project yet. That needs the setup below.
 - **Phase 2, search**: built, and passing every automatic check. Also untried on a real Supabase project.
 - **Phase 3, the user menu and themes**: built, and passing every automatic check.
-- **Render**: `render.yaml` is written, but nothing has been deployed.
+- **Render**: `render.yaml` is written and set to the Frankfurt region, but nothing has been deployed.
 
 ## Run it
 
