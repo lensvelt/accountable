@@ -27,16 +27,16 @@ unexpected happened or a better approach was found.
 - Confidence: high
 
 - 2027-01-01 - Specifying dark mode
-- Observation: Midnight almost disappears on the black panels (about 1.7 to 1), and black hover cards, lists and dialogs have no visible edge, because shadows don't show on black.
-- Action: in dark mode use the values in the Color section of `docs/spec.md`: Sea Mist in place of Midnight shapes, a lighter surface for anything floating over a panel, and a Midnight tint behind dialogs.
-- Confidence: medium
+- Observation: Midnight almost disappears on dark panels, and hover cards, lists and dialogs have no visible edge, because shadows hardly show.
+- Action: in dark mode use the values in the Color section of `docs/spec.md`: Sea Mist in place of Midnight shapes, a lighter surface for anything floating over a panel, and an almost black tint behind dialogs.
+- Confidence: high
 
 - 2027-01-01 - Building dark mode
-- Observation: a pipeline card being dragged is black over black cards, so its edge is hard to see. A tick on a Sea Green circle took the page's text color, and would have turned pale in dark mode.
-- Action: check dragged items in dark mode, and give anything drawn on a bright color its own fixed Midnight, never the inherited text color.
+- Observation: a pipeline card being dragged was the same color as the cards under it, so its edge was hard to see. Once it was made lighter, its ring and Late label faded into it instead. A tick on a Sea Green circle took the page's text color, and would have turned pale in dark mode.
+- Action: check dragged items in dark mode, including everything drawn on them, and give anything drawn on a bright color its own fixed Midnight, never the inherited text color.
 - Confidence: high
 
 - 2027-01-01 - Changing dark mode from black to teal panels
-- Observation: Brett preferred dark teal `#07313E` panels to black. Entries above about black panels are out of date. On teal, the shades chosen for black (`#16323D`, and the label backgrounds) almost vanished.
+- Observation: Brett preferred dark teal `#07313E` panels to black. On teal, the shades chosen for black (`#16323D`, and the label backgrounds) almost vanished.
 - Action: show a picture of a new color scheme before building it. When a panel color changes, recalculate every surface that sits on it, not only the text.
 - Confidence: high

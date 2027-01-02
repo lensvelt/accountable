@@ -15,7 +15,7 @@ If it says a port is in use, Accountable is probably already open in another ter
 
 ## Check it
 
-`npm run check` runs every check and every test, and lists what passed and failed. It takes about five minutes and needs Google Chrome. It uses its own ports and databases, so the app can stay open and your data isn't touched. The first run needs the internet, to download gitleaks.
+`npm run check` runs every check and every test, and lists what passed and failed. It takes about five minutes and needs Google Chrome. It uses its own ports and databases, so the app can stay open and your data isn't touched. Don't change anything in the app until it finishes, because one test fails if your data changes while it runs. The first run needs the internet, to download gitleaks.
 
 - `npm run check:quick` leaves out the browser tests.
 - `npm test` runs only the tests.
@@ -63,7 +63,7 @@ Not included, as agreed: everything under "Not included" in `docs/spec.md`, such
 - Moving to a hosted database such as Supabase's Postgres has not been started. The app refuses any database address that isn't a SQLite file. Moving would need a Python driver, code to create the tables there, and a trial run.
 - Starlette suggests replacing `httpx`, used only by the server tests, with `httpx2`. `httpx` still works, so that one notice is silenced in `pyproject.toml`.
 - The dashboard and pipeline were compared with the chosen mockup pixel by pixel, using the mockup's own data, and match. One difference is deliberate: below about 1,540 pixels wide, the small graphics beside the headline figures are slightly smaller than the mockup's, so figures over $1 million don't touch them.
-- The dashboard's date and the pipeline's Add deal button have since moved up level with the page title, beside the button for light and dark mode. Otherwise light mode looks as it did before dark mode was added, compared pixel by pixel.
+- The dashboard's date and the pipeline's Add deal button have since moved up level with the page title, beside the button for light and dark mode. On a record with a long name, Edit and Delete sit level with the name's first line. Otherwise light mode looks as it did before dark mode was added, compared pixel by pixel.
 - The name the browser stores the mode under is written in both `frontend/index.html` and `frontend/src/lib/mode.ts`, because the first runs before the app's code loads. If they ever differ, the tests fail.
 - The menu's icons are drawn in `frontend/src/components/icons.tsx` to match the mockup. The others are Lucide's.
 - Tested on Windows, and on Linux by the checks on GitHub. Mac is untried.

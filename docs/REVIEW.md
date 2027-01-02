@@ -12,6 +12,11 @@ Make a separate pass over every change for each of these:
 - **Described in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
 - **Follows STANDARDS.md:** the change keeps to the coding standards in `docs/STANDARDS.md`.
 
+When a change touches the screens, also check these, because each has been missed more than once:
+
+- **Colors against every surface:** anything that sits on a panel, such as a label or a ring, must also stand out on the other surfaces it can appear on, such as a card being dragged. Work out the contrast in both modes, and add the pair to `frontend/src/theme.test.ts`.
+- **The longest text:** try the longest names and figures the spec allows, at 1280 pixels wide.
+
 ## Important
 
 An Important finding must be fixed before the change merges. A finding is Important if the change breaks behavior that should work, leaks data or breaks a rule in AGENTS.md.
