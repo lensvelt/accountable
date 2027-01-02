@@ -124,7 +124,16 @@ The `multi-user` branch was reviewed against `docs/REVIEW.md`, before any of it 
 4. Fixed - The focus ring's contrast wasn't tested on the menu and lists.
 5. Fixed - One server test depended on a library's private details.
 
-The ui-check helper then looked at every page in both modes. A long deal name in a contact's timeline was squeezed by the new names beside it, and is fixed. It also found these, which were there before this branch and aren't fixed:
+A second review, of the whole branch once it was committed, found nothing that had to be fixed before the merge. Its four nits aren't fixed yet:
+
+1. The database address, with its password, would be built into the screens if it was pasted into `SUPABASE_URL` or `SUPABASE_PUBLISHABLE_KEY`. See `frontend/src/lib/browserSettings.ts`.
+2. A badly formed `DATABASE_URL` can show part of the password in the error. See `read_address` in `backend/db.py`.
+3. If Supabase's reply with its sign-in keys is cut off just after the app starts, people can be signed out instead of asked to try again. See `backend/sign_in.py`.
+4. Search lists names starting with an accented letter after Z. The plan chose this, but R76 says alphabetical.
+
+It also suspected, without confirming, that starting offline with an expired sign-in leaves the page empty for up to 30 seconds.
+
+The ui-check helper also looked at every page in both modes. A long deal name in a contact's timeline was squeezed by the new names beside it, and is fixed. It also found these, which were there before this branch and aren't fixed:
 
 - At 1280 pixels wide, the Contacts table cuts off every email and some job titles, organizations and names. At 1440, Contacts still cuts off most emails.
 - Figures over a billion dollars spill out of their shapes on the dashboard and pipeline at 1280.

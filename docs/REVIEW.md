@@ -16,6 +16,10 @@ Make a separate pass over every change for each of these:
 - **Described in the spec:** flag any code that does something the spec doesn't describe. Flag any area file the change affects but leaves out of date, and `docs/spec.md` if its summary or index no longer matches the area files.
 - **Follows STANDARDS.md:** the change keeps to the coding standards in `docs/STANDARDS.md`.
 
+When a change touches settings or how the app starts, also check this, because it has been missed more than once:
+
+- **Settings filled in wrongly:** for each setting, try a secret pasted into the wrong one, and a badly formed value. No secret may reach the screens, an error message or the logs.
+
 When a change touches the screens, also check these, because each has been missed more than once:
 
 - **Colors against every surface:** anything that sits on a panel, such as a label or a ring, must also stand out on the other surfaces it can appear on, such as a card being dragged. Work out the contrast in both modes, and add the pair to `frontend/src/theme.test.ts`.
