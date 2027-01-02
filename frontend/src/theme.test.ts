@@ -13,6 +13,7 @@ function colorsIn(start: string): Record<string, string> {
 
 const light = colorsIn('@theme {')
 const dark = colorsIn(":root[data-mode='dark'] {")
+const darkFloat = { ...light, ...dark, ...colorsIn(":root[data-mode='dark'] .bg-float {") }
 const MODES = { light, dark: { ...light, ...dark } }
 
 const channels = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))
@@ -110,6 +111,21 @@ test.each([
 ])('in dark mode, %s stands out from %s', (surface, under) => {
   const colors = MODES.dark
   expect(contrast(channels(colors[surface]), channels(colors[under]))).toBeGreaterThan(1.15)
+})
+
+test.each(['gray-pale', 'raspberry-pale'])(
+  'in dark mode, %s stands out from a card being dragged',
+  (surface) => {
+    const [shape, card] = [surface, 'float'].map((name) => channels(darkFloat[name]))
+    expect(contrast(shape, card)).toBeGreaterThan(1.15)
+  },
+)
+
+test('in dark mode, the Late label is readable on a card being dragged', () => {
+  const [text, label] = ['raspberry-deep', 'raspberry-pale'].map((name) =>
+    channels(darkFloat[name]),
+  )
+  expect(contrast(text, label)).toBeGreaterThanOrEqual(4.5)
 })
 
 test('dark mode only changes colors that light mode has', () => {

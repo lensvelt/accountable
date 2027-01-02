@@ -29,14 +29,16 @@ export function Page({ title, summary, parent, action, className, children }: Pa
             {parent.label}
           </Link>
         )}
-        <div className="flex items-end justify-between gap-6">
+        <div className="flex items-start justify-between gap-6">
           <h1 className="min-w-0 text-[28px] leading-[1.2] font-semibold tracking-[-0.02em] wrap-anywhere">
             {title}
           </h1>
-          {/* The buttons are taller than a title, and mustn't push down what is below them. */}
-          <div className="-mt-3 flex shrink-0 items-center gap-2">
-            {action}
-            <ModeToggle />
+          {/* As tall as the title's first line. The buttons are taller, and rise above it. */}
+          <div className="flex h-[33.6px] shrink-0 items-end">
+            <div className="flex items-center gap-2">
+              {action}
+              <ModeToggle />
+            </div>
           </div>
         </div>
         {summary}

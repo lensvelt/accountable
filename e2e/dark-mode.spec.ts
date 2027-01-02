@@ -8,6 +8,7 @@ const DARK_PAGE = 'rgb(4, 35, 46)'
 const WHITE = 'rgb(255, 255, 255)'
 const TEAL = 'rgb(7, 49, 62)'
 const FLOATING = 'rgb(22, 64, 79)'
+const LATE_ON_FLOATING = 'rgb(122, 42, 74)'
 const MIST = 'rgb(205, 216, 219)'
 const MIDNIGHT = 'rgb(7, 59, 76)'
 
@@ -140,7 +141,9 @@ test('a card being dragged stands out from the cards under it', async ({ page })
   await page.mouse.move(from.x + 40, from.y + 20)
   await page.mouse.down()
   await page.mouse.move(from.x + 80, from.y + 60, { steps: 5 })
-  await expectBackground(page.locator('.cursor-grabbing'), FLOATING)
+  const dragged = page.locator('.cursor-grabbing')
+  await expectBackground(dragged, FLOATING)
+  await expectBackground(dragged.getByText('Late'), LATE_ON_FLOATING)
   await page.keyboard.press('Escape')
   await page.mouse.up()
 })
@@ -169,4 +172,20 @@ test("everything that opens over a page is dark, and so are the browser's own pa
   const message = page.getByRole('listitem').filter({ hasText: 'Contact saved' })
   await expectBackground(message, MIST)
   await expect(message).toHaveCSS('color', MIDNIGHT)
+})
+
+test('the button stays level with the first line of a long title', async ({ page }) => {
+  await page.goto('/contacts?q=Mina')
+  await page.getByRole('link', { name: 'Mina Park' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mina Park' })).toBeVisible()
+  const before = (await toDark(page).boundingBox())!
+
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  const longName = 'Mina Park '.repeat(15).trim()
+  await page.getByRole('dialog').getByLabel('Name').fill(longName)
+  await page.getByRole('button', { name: 'Save contact' }).click()
+  const title = page.getByRole('heading', { level: 1, name: longName })
+  await expect(title).toBeVisible()
+  expect((await title.boundingBox())!.height).toBeGreaterThan(60)
+  expect((await toDark(page).boundingBox())!.y).toBeCloseTo(before.y, 0)
 })

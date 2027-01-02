@@ -134,6 +134,12 @@
   --color-raspberry-pale: #6b2440;
 }
 
+/* On a card being dragged, the ring's track and the Late label would fade into the lighter teal. */
+:root[data-mode='dark'] .bg-float {
+  --color-gray-pale: #285567;
+  --color-raspberry-pale: #7a2a4a;
+}
+
 @layer base {
   :root {
     color-scheme: light;
