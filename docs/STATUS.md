@@ -33,6 +33,13 @@ The last two of these are in `.claude/hooks/` and switched on in `.claude/settin
 
 **Every push to GitHub**, on any branch, looks for secrets and then runs `npm run check` on GitHub's own computer. If the browser tests fail, their report can be downloaded from the run's page in the Actions tab. It's set up in `.github/workflows/ci.yml`.
 
+## Subagents
+
+Claude Code has two helpers for this project, in `.claude/agents/`. Both run on Sonnet, and both report without changing any code. Ask for one by name, such as "use the reviewer on this branch".
+
+- **reviewer** checks a branch against `docs/REVIEW.md` and lists its findings by severity. `.claude/hooks/reviewer-read-only.mjs` blocks any command that could change something.
+- **ui-check** opens every page in the browser, in both modes, and compares it with the brand skill and `docs/spec.md`. Start the app first. Its screenshots go in `.playwright-mcp/`, which git ignores. It is told not to change your records, but nothing blocks it from doing so.
+
 ## Reset it
 
 `npm run seed` replaces everything with fresh sample data. It works with the app open or closed, and **wipes any changes you have made**. Run it before a demo, because the sample dates are set relative to the day it runs.
